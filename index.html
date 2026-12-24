@@ -352,11 +352,31 @@
 
         .win-tabs {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 4px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3px;
             padding: 6px 6px 0;
             background: var(--win-bg);
             border-bottom: 2px solid var(--win-light);
+        }
+
+        .win-tab {
+            background: #b5b5b5;
+            border-top: 2px solid var(--win-light);
+            border-left: 2px solid var(--win-light);
+            border-right: 2px solid var(--win-dark);
+            border-bottom: none;
+            padding: 6px 2px;
+            font-size: 10.5px;
+            font-weight: bold;
+            color: #222;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 3px 3px 0 0;
+            position: relative;
+            top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .win-tab {
@@ -518,6 +538,135 @@
             background: #fee2e2;
             color: #991b1b;
             border-color: #dc2626;
+        }
+        .mini-tag-sphere {
+            background: #e0f2fe;
+            color: #075985;
+            border-color: #0284c7;
+        }
+
+        /* =========================================================
+           СФЕРЫ / КОПИЛКА ПЛЮСОВ (sfery.exe)
+           ========================================================= */
+        .spheres-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sphere-win {
+            background: var(--win-bg);
+            border-top: 2px solid var(--win-light);
+            border-left: 2px solid var(--win-light);
+            border-right: 2px solid var(--win-dark);
+            border-bottom: 2px solid var(--win-dark);
+            box-shadow: inset -1px -1px 0 var(--win-shadow);
+            padding: 3px;
+        }
+
+        .sphere-head {
+            background: linear-gradient(90deg, var(--title-start) 0%, var(--title-end) 100%);
+            color: #fff;
+            padding: 5px 7px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sphere-head-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .sphere-icon-box {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 2px;
+        }
+
+        .sphere-icon-box svg {
+            width: 32px;
+            height: 32px;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        .sphere-name {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--acid-lime);
+            line-height: 1.1;
+        }
+
+        .sphere-sub {
+            font-size: 10px;
+            color: #e2e8f0;
+            margin-top: 2px;
+        }
+
+        .sphere-score-badge {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 13px;
+            font-weight: bold;
+            background: #080808;
+            color: var(--acid-lime);
+            border: 1px solid var(--emerald-bright);
+            padding: 2px 7px;
+            flex-shrink: 0;
+        }
+
+        .sphere-body {
+            background: #ffffff;
+            border-top: 2px solid var(--win-shadow);
+            border-left: 2px solid var(--win-shadow);
+            border-right: 2px solid var(--win-light);
+            border-bottom: 2px solid var(--win-light);
+            margin-top: 3px;
+            max-height: 135px;
+            overflow-y: auto;
+        }
+
+        .sphere-plus-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px;
+            border-bottom: 1px solid #e4e4e7;
+            font-size: 11.5px;
+            color: #111;
+        }
+
+        .sphere-plus-row:last-child {
+            border-bottom: none;
+        }
+
+        .sphere-plus-row:nth-child(even) {
+            background: #f4f4f5;
+        }
+
+        .sphere-plus-mark {
+            color: #0d6e4c;
+            font-weight: 900;
+            font-family: "Courier New", Courier, monospace;
+            margin-right: 4px;
+        }
+
+        .sphere-empty {
+            padding: 10px 8px;
+            font-size: 11px;
+            color: #666;
+            text-align: center;
         }
 
         .task-hint {
@@ -1008,6 +1157,33 @@
             color: #9ca3af;
         }
 
+        body.dark-theme .mini-tag-sphere {
+            background: #082f49;
+            color: #7dd3fc;
+            border-color: #0284c7;
+        }
+
+        body.dark-theme .sphere-body {
+            background: #0d1014;
+        }
+
+        body.dark-theme .sphere-plus-row {
+            color: #e4e4e7;
+            border-bottom-color: #272b33;
+        }
+
+        body.dark-theme .sphere-plus-row:nth-child(even) {
+            background: #12161c;
+        }
+
+        body.dark-theme .sphere-plus-mark {
+            color: #34d399;
+        }
+
+        body.dark-theme .sphere-empty {
+            color: #9ca3af;
+        }
+
         body.dark-theme .systray {
             color: #e4e4e7;
         }
@@ -1152,8 +1328,9 @@
             <!-- Вкладки переключения экранов -->
             <div class="win-tabs">
                 <button class="win-tab active" id="tab-sheet" onclick="switchView('sheet')">📜 Листок</button>
-                <button class="win-tab" id="tab-stats" onclick="switchView('stats')">📊 Статистика</button>
-                <button class="win-tab" id="tab-ash" onclick="switchView('ash')">🔥 Пепелище</button>
+                <button class="win-tab" id="tab-spheres" onclick="switchView('spheres')">🌐 Сферы</button>
+                <button class="win-tab" id="tab-stats" onclick="switchView('stats')">📊 Стата</button>
+                <button class="win-tab" id="tab-ash" onclick="switchView('ash')">🔥 Пепел</button>
             </div>
 
             <!-- ==================== ЭКРАН 1: ЛИСТОК (listok13.exe) ==================== -->
@@ -1167,6 +1344,12 @@
                         autocomplete="off"
                         required
                     >
+                    <select id="taskSphereInput" class="win-input" aria-label="Сфера">
+                        <option value="blog">🔺 Блог (контент)</option>
+                        <option value="hutzpa">🌐 Хуцпа (контент)</option>
+                        <option value="reels">📷 Рилсы (подписчики)</option>
+                        <option value="personality">☪ Личность (решения, изменения)</option>
+                    </select>
                     <div class="form-row">
                         <input
                             type="text"
@@ -1195,23 +1378,16 @@
                 </div>
             </div>
 
-            <!-- ==================== ЭКРАН 2: СТАТИСТИКА (stats.exe) ==================== -->
-            <div id="view-stats" class="window-content hidden">
-                <div class="period-switch">
-                    <button class="win-btn period-btn active" id="btnPeriodWeek" onclick="setPeriod('week')">За неделю (7 дн.)</button>
-                    <button class="win-btn period-btn" id="btnPeriodMonth" onclick="setPeriod('month')">За месяц (30 дн.)</button>
+            <!-- ==================== ЭКРАН 2: СФЕРЫ / КОПИЛКА ПЛЮСОВ (sfery.exe) ==================== -->
+            <div id="view-spheres" class="window-content hidden">
+                <div class="ash-counter-banner" style="margin-bottom: 9px;">
+                    <span>۞ Копилка плюсов с закрытых дел:</span>
+                    <strong id="spheresTotalPluses" style="color: var(--acid-lime);">+0</strong>
                 </div>
+                <div id="spheresGrid" class="spheres-grid"></div>
+            </div>
 
-                <!-- Терминальный вердикт -->
-                <div class="verdict-terminal">
-                    <div class="verdict-title" id="verdictTitle">۞ АНАЛИЗ СОСТОЯНИЯ...</div>
-                    <div class="verdict-text" id="verdictText"></div>
-                </div>
-
-                <!-- XP Сегментированные полосы -->
-                <div class="xp-progress-block">
-                    <div class="xp-bar-label">
-                        <span style="color: #0d6e4c;">⚡ Вышел до пика (Халяль-кураж)</span>
+            <!-- ==================== ЭКРАН 3: СТАТИСТИКА (stats.exe) ==================== -->
                         <span class="mono" id="peakPctLabel">0%</span>
                     </div>
                     <div class="xp-bar-track">
@@ -1306,8 +1482,123 @@
 
         let tasks = [];
         let logs = [];
-        let currentView = 'sheet';   // 'sheet' | 'stats' | 'ash'
+        let currentView = 'sheet';   // 'sheet' | 'spheres' | 'stats' | 'ash'
         let currentPeriod = 'week';  // 'week' | 'month'
+
+        // Пиксельные ретро-иконки Windows 98/XP для 4 сфер (без бирюзового фона и без base64)
+        const SPHERES = [
+            {
+                id: 'blog',
+                name: 'Блог',
+                sub: 'контент',
+                short: '🔺 Блог',
+                svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 1h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-2H2V7h1V5h1V3h2V2h2V1z" fill="#000"/>
+                    <path d="M8 2h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H8v-1H6v-1H5v-1H4v-2H3V7h1V5h1V4h1V3h2V2z" fill="#c0c0c0"/>
+                    <path d="M8 2h8v1H8V2zM5 4h2v1H5V4zM3 7h1v6H3V7z" fill="#fff"/>
+                    <path d="M8 20h8v1H8v-1zM19 10h1v7h-1v-7z" fill="#606060"/>
+                    <!-- Пиксельный глаз сверху -->
+                    <rect x="9" y="4" width="6" height="1" fill="#000"/>
+                    <rect x="8" y="5" width="8" height="3" fill="#fff"/>
+                    <rect x="7" y="6" width="1" height="1" fill="#000"/>
+                    <rect x="16" y="6" width="1" height="1" fill="#000"/>
+                    <rect x="9" y="8" width="6" height="1" fill="#000"/>
+                    <rect x="10" y="5" width="4" height="3" fill="#00a8ff"/>
+                    <rect x="11" y="6" width="2" height="1" fill="#000"/>
+                    <!-- Пирамида с человечками -->
+                    <path d="M11 10h2v1h1v2h1v2h1v2h1v2H7v-2h1v-2h1v-2h1v-2h1v-1z" fill="#000"/>
+                    <path d="M11 11h2v2h1v2h1v2h1v1H8v-1h1v-2h1v-2h1v-2z" fill="#808080"/>
+                    <rect x="11" y="11" width="2" height="2" fill="#1e3a8a"/>
+                    <rect x="10" y="13" width="1" height="2" fill="#1d4ed8"/>
+                    <rect x="13" y="13" width="1" height="2" fill="#1d4ed8"/>
+                    <rect x="9" y="15" width="1" height="2" fill="#1e3a8a"/>
+                    <rect x="11" y="15" width="2" height="2" fill="#ffffff"/>
+                    <rect x="14" y="15" width="1" height="2" fill="#1e3a8a"/>
+                    <rect x="8" y="17" width="2" height="1" fill="#1e1b4b"/>
+                    <rect x="11" y="17" width="2" height="1" fill="#1e3a8a"/>
+                    <rect x="14" y="17" width="2" height="1" fill="#1e1b4b"/>
+                </svg>`
+            },
+            {
+                id: 'hutzpa',
+                name: 'Хуцпа',
+                sub: 'контент',
+                short: '🌐 Хуцпа',
+                svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 2h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-2H2V8h1V6h1V4h2V3h2V2z" fill="#000"/>
+                    <!-- Левая половина: Земля -->
+                    <path d="M8 3h4v18H8v-1H6v-1H4v-2H3V7h1V5h2V4h2V3z" fill="#0022cc"/>
+                    <rect x="5" y="5" width="4" height="3" fill="#ffffff"/>
+                    <rect x="4" y="8" width="3" height="2" fill="#00aaaa"/>
+                    <rect x="7" y="8" width="5" height="6" fill="#009900"/>
+                    <rect x="5" y="12" width="4" height="4" fill="#00aa00"/>
+                    <rect x="8" y="16" width="3" height="3" fill="#008800"/>
+                    <rect x="4" y="14" width="2" height="2" fill="#ffffff"/>
+                    <!-- Правая половина: зелёная матричная сетка -->
+                    <path d="M12 3h4v1h2v1h2v2h1v10h-1v2h-2v1h-2v1h-4V3z" fill="#032603"/>
+                    <rect x="12" y="3" width="1" height="18" fill="#00ff00"/>
+                    <rect x="15" y="4" width="1" height="16" fill="#00aa00"/>
+                    <rect x="18" y="6" width="1" height="12" fill="#008800"/>
+                    <rect x="12" y="6" width="7" height="1" fill="#00cc00"/>
+                    <rect x="12" y="10" width="9" height="1" fill="#00ff00"/>
+                    <rect x="12" y="14" width="9" height="1" fill="#00cc00"/>
+                    <rect x="12" y="18" width="6" height="1" fill="#008800"/>
+                    <!-- Белый пиксельный курсор -->
+                    <path d="M15 13h1v1h1v1h1v1h1v1h1v1h-2v2h-1v1h-1v-2h-1v-6z" fill="#000"/>
+                    <path d="M16 14h1v1h1v1h1v1h-2v2h-1v-5z" fill="#ffffff"/>
+                </svg>`
+            },
+            {
+                id: 'reels',
+                name: 'Рилсы',
+                sub: 'подписчики',
+                short: '📷 Рилсы',
+                svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Внешняя 3D-рамка Win98 -->
+                    <rect x="2" y="2" width="20" height="20" fill="#c0c0c0"/>
+                    <rect x="2" y="2" width="20" height="1" fill="#ffffff"/>
+                    <rect x="2" y="2" width="1" height="20" fill="#ffffff"/>
+                    <rect x="21" y="2" width="1" height="20" fill="#404040"/>
+                    <rect x="2" y="21" width="20" height="1" fill="#404040"/>
+                    <!-- Пиксельный корпус камеры-инсты -->
+                    <rect x="4" y="4" width="16" height="16" fill="#000"/>
+                    <rect x="5" y="5" width="14" height="3" fill="#7c3aed"/>
+                    <rect x="5" y="8" width="14" height="4" fill="#db2777"/>
+                    <rect x="5" y="12" width="14" height="4" fill="#f97316"/>
+                    <rect x="5" y="16" width="14" height="3" fill="#facc15"/>
+                    <!-- Вспышка -->
+                    <rect x="16" y="6" width="2" height="2" fill="#ffffff"/>
+                    <!-- Объектив WinXP -->
+                    <rect x="8" y="8" width="8" height="8" fill="#000"/>
+                    <rect x="9" y="9" width="6" height="6" fill="#c0c0c0"/>
+                    <rect x="10" y="10" width="4" height="4" fill="#000080"/>
+                    <rect x="10" y="10" width="2" height="1" fill="#38bdf8"/>
+                    <rect x="13" y="13" width="1" height="1" fill="#c8ff00"/>
+                </svg>`
+            },
+            {
+                id: 'personality',
+                name: 'Личность',
+                sub: 'решения, изменения',
+                short: '☪ Личность',
+                svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="20" height="20" fill="#06281d"/>
+                    <rect x="2" y="2" width="20" height="1" fill="#34d399"/>
+                    <rect x="2" y="2" width="1" height="20" fill="#34d399"/>
+                    <rect x="21" y="2" width="1" height="20" fill="#000"/>
+                    <rect x="2" y="21" width="20" height="1" fill="#000"/>
+                    <!-- Полумесяц + искра 13 аркана -->
+                    <path d="M11 5h4v1h-2v1h-1v2h-1v6h1v2h1v1h2v1h-4v-1H9v-1H8v-2H7V9h1V7h1V6h2V5z" fill="#d4af37"/>
+                    <rect x="15" y="9" width="2" height="2" fill="#c8ff00"/>
+                    <rect x="16" y="8" width="1" height="4" fill="#c8ff00"/>
+                    <rect x="14" y="10" width="4" height="1" fill="#c8ff00"/>
+                </svg>`
+            }
+        ];
+
+        function getSphere(id) {
+            return SPHERES.find(s => s.id === id) || SPHERES[3];
+        }
 
         // ==================== ДЕМО-ДАННЫЕ И ХРАНИЛИЩЕ ====================
         function getDemoData() {
@@ -1319,6 +1610,7 @@
                         id: 'demo-1',
                         title: 'Иврит по речам Жириновского с транскрибацией',
                         hint: 'Угар, стёб и нулевое трение — чистый кураж',
+                        sphere: 'personality',
                         peakCount: 3,
                         overdoneCount: 0,
                         createdAt: now - 3 * day
@@ -1327,6 +1619,7 @@
                         id: 'demo-2',
                         title: 'Левый сухой инфобиз без души',
                         hint: 'Тухляк и кабала — кандидат на сжигание',
+                        sphere: 'blog',
                         peakCount: 0,
                         overdoneCount: 1,
                         createdAt: now - 2 * day
@@ -1335,18 +1628,20 @@
                         id: 'demo-3',
                         title: 'Раскрутка движа на острие лезвия',
                         hint: '90% мистики и сектоведения, 10% кассы',
+                        sphere: 'hutzpa',
                         peakCount: 2,
                         overdoneCount: 0,
                         createdAt: now - 1 * day
                     }
                 ],
                 logs: [
-                    { id: 'lg-1', type: 'peak', title: 'Иврит по речам Жириновского с транскрибацией', ts: now - 4 * day },
-                    { id: 'lg-2', type: 'burn', title: 'Жёсткий план «бегать в 6:00 по будильнику»', ts: now - 3 * day },
-                    { id: 'lg-3', type: 'peak', title: 'Иврит по речам Жириновского с транскрибацией', ts: now - 2 * day },
-                    { id: 'lg-4', type: 'overdone', title: 'Левый сухой инфобиз без души', ts: now - 2 * day + 7200000 },
-                    { id: 'lg-5', type: 'peak', title: 'Раскрутка движа на острие лезвия', ts: now - 1 * day },
-                    { id: 'lg-6', type: 'burn', title: 'Пустой созвон с душнилами', ts: now - 10 * day }
+                    { id: 'lg-1', type: 'peak', sphere: 'personality', title: 'Иврит по речам Жириновского с транскрибацией', ts: now - 4 * day },
+                    { id: 'lg-2', type: 'burn', sphere: 'personality', title: 'Жёсткий план «бегать в 6:00 по будильнику»', ts: now - 3 * day },
+                    { id: 'lg-3', type: 'peak', sphere: 'blog', title: 'Пост-разбор про 13-й аркан без воды', ts: now - 2 * day },
+                    { id: 'lg-4', type: 'overdone', sphere: 'blog', title: 'Левый сухой инфобиз без души', ts: now - 2 * day + 7200000 },
+                    { id: 'lg-5', type: 'peak', sphere: 'hutzpa', title: 'Раскрутка движа на острие лезвия', ts: now - 1 * day },
+                    { id: 'lg-6', type: 'peak', sphere: 'reels', title: 'Рилс с жёстким хуком в стиле WinXP', ts: now - 12 * 3600000 },
+                    { id: 'lg-7', type: 'burn', sphere: 'hutzpa', title: 'Пустой созвон с душнилами', ts: now - 10 * day }
                 ]
             };
         }
@@ -1563,16 +1858,14 @@
 
             if (tasks.length === 0) {
                 list.innerHTML = '';
-                empty.classList.remove('hidden');
-                return;
-            }
-            empty.classList.add('hidden');
-
-            list.innerHTML = tasks.map(t => `
+            list.innerHTML = tasks.map(t => {
+                const sp = getSphere(t.sphere);
+                return `
                 <article id="card-${t.id}" class="task-card">
                     <div class="task-card-header">
                         <div class="task-title">${esc(t.title)}</div>
                         <div class="task-counters">
+                            <span class="mini-tag mini-tag-sphere">${sp.short}</span>
                             ${t.peakCount > 0 ? `<span class="mini-tag mini-tag-peak">⚡${t.peakCount}</span>` : ''}
                             ${t.overdoneCount > 0 ? `<span class="mini-tag mini-tag-over">💀${t.overdoneCount}</span>` : ''}
                         </div>
@@ -1584,7 +1877,8 @@
                         <button class="win-btn win-btn-overdone" onclick="markOverdone('${t.id}')">💀 Передержал</button>
                     </div>
                 </article>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // ==================== ДЕЙСТВИЯ С КАРТОЧКАМИ ====================
@@ -1596,6 +1890,7 @@
             logs.unshift({
                 id: 'lg-' + Date.now(),
                 type: 'burn',
+                sphere: t.sphere || 'personality',
                 title: t.title,
                 ts: Date.now()
             });
@@ -1618,7 +1913,25 @@
             const t = tasks.find(x => x.id === id);
             if (!t) return;
             t.peakCount = (t.peakCount || 0) + 1;
-            logs.unshift({ id: 'lg-' + Date.now(), type: 'peak', title: t.title, ts: Date.now() });
+            const sp = getSphere(t.sphere);
+            logs.unshift({ id: 'lg-' + Date.now(), type: 'peak', sphere: sp.id, title: t.title, ts: Date.now() });
+            saveState();
+            renderSheet();
+
+            const cardEl = document.getElementById(`card-${id}`);
+            if (cardEl) {
+                cardEl.classList.remove('flash-peak');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('flash-peak');
+            }
+            showToast(`⚡ Плюс улетел в «${sp.name}» (+1 закрепление).`);
+        };
+
+        window.markOverdone = function(id) {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            t.overdoneCount = (t.overdoneCount || 0) + 1;
+            logs.unshift({ id: 'lg-' + Date.now(), type: 'overdone', sphere: t.sphere || 'personality', title: t.title, ts: Date.now() });
             saveState();
             renderSheet();
 
@@ -1652,14 +1965,17 @@
             e.preventDefault();
             const titleEl = document.getElementById('taskTitleInput');
             const hintEl = document.getElementById('taskHintInput');
+            const sphereEl = document.getElementById('taskSphereInput');
             const title = titleEl.value.trim();
             const hint = hintEl.value.trim();
+            const sphere = sphereEl ? sphereEl.value : 'personality';
             if (!title) return;
 
             tasks.unshift({
                 id: 't-' + Date.now(),
                 title,
                 hint,
+                sphere,
                 peakCount: 0,
                 overdoneCount: 0,
                 createdAt: Date.now()
@@ -1669,6 +1985,43 @@
             saveState();
             renderSheet();
         });
+
+        // ==================== РЕНДЕР СФЕР (КОПИЛКА ПЛЮСОВ) ====================
+        function renderSpheres() {
+            const grid = document.getElementById('spheresGrid');
+            const plusLogs = logs.filter(l => l.type === 'peak');
+            document.getElementById('spheresTotalPluses').textContent = `+${plusLogs.length}`;
+
+            grid.innerHTML = SPHERES.map(sp => {
+                const items = plusLogs.filter(l => (l.sphere || 'personality') === sp.id);
+                const rowsHtml = items.length > 0
+                    ? items.map(item => `
+                        <div class="sphere-plus-row">
+                            <span><span class="sphere-plus-mark">+</span>${esc(item.title)}</span>
+                            <span class="ash-time">${formatDate(item.ts)}</span>
+                        </div>
+                    `).join('')
+                    : `<div class="sphere-empty">Пока пусто. Закрой дело «⚡ До пика» в ветке «${sp.name}» — плюсы потекут сюда.</div>`;
+
+                return `
+                    <section class="sphere-win">
+                        <div class="sphere-head">
+                            <div class="sphere-head-left">
+                                <div class="sphere-icon-box">${sp.svg}</div>
+                                <div>
+                                    <div class="sphere-name">${sp.name}</div>
+                                    <div class="sphere-sub">${sp.sub}</div>
+                                </div>
+                            </div>
+                            <div class="sphere-score-badge">+${items.length}</div>
+                        </div>
+                        <div class="sphere-body">
+                            ${rowsHtml}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
 
         // ==================== РЕНДЕР СТАТИСТИКИ ====================
         function renderStats() {
@@ -1745,7 +2098,7 @@
         // ==================== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК И ПЕРИОДОВ ====================
         window.switchView = function(view) {
             currentView = view;
-            ['sheet', 'stats', 'ash'].forEach(v => {
+            ['sheet', 'spheres', 'stats', 'ash'].forEach(v => {
                 document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
                 document.getElementById(`tab-${v}`).classList.toggle('active', v === view);
             });
@@ -1754,6 +2107,9 @@
             if (view === 'sheet') {
                 titleEl.innerHTML = '<span>📜</span><span>listok13.exe — <span class="title-lime">листок_13_аркана</span></span>';
                 renderSheet();
+            } else if (view === 'spheres') {
+                titleEl.innerHTML = '<span>🌐</span><span>sfery.exe — <span class="title-lime">копилка_плюсов</span></span>';
+                renderSpheres();
             } else if (view === 'stats') {
                 titleEl.innerHTML = '<span>📊</span><span>stats.exe — <span class="title-lime">закрепление</span></span>';
                 renderStats();
