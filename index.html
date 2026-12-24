@@ -1,2229 +1,1777 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>shtab13.sys — Чистилище</title>
-    <style>
-        /* =========================================================
-           БАЗОВЫЕ ПЕРЕМЕННЫЕ WINDOWS 98 / XP + ИСЛАМСКИЙ ВАЙБ
-           ========================================================= */
-        :root {
-            --win-bg: #c0c0c0;
-            --win-bg-xp: #d4d0c8;
-            --win-light: #ffffff;
-            --win-mid: #dfdfdf;
-            --win-shadow: #808080;
-            --win-dark: #404040;
-            --win-black: #000000;
-            --title-start: #000080;
-            --title-end: #1084d0;
-            --acid-lime: #c8ff00;
-            --emerald: #0d6e4c;
-            --emerald-bright: #14a06f;
-            --gold: #d4af37;
-            --ember: #ff4500;
-            --danger: #b91c1c;
-        }
-
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            font-family: Tahoma, Verdana, "MS Sans Serif", Arial, sans-serif;
-            font-size: 13px;
-            color: #111111;
-            overflow-x: hidden;
-            user-select: none;
-            /* Обои: классический XP Bliss (синее небо + зелёный холм) + тонкая изумрудная исламская решётка */
-            background-color: #164e3f;
-            background-image:
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230d6e4c' stroke-opacity='0.28' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E"),
-                radial-gradient(ellipse 140% 55% at 50% 108%, #2e7d32 0%, #1f5c2e 42%, transparent 43%),
-                radial-gradient(ellipse 120% 45% at 20% 105%, #388e3c 0%, #1b4d2e 48%, transparent 49%),
-                linear-gradient(180deg, #1b5ea8 0%, #3a86d6 38%, #7cb8e8 62%, #1d5b42 63%, #0e3828 100%);
-            background-attachment: fixed;
-            padding-bottom: 58px; /* место под Taskbar */
-        }
-
-        .mono {
-            font-family: "Courier New", Courier, monospace;
-        }
-
-        /* =========================================================
-           КЛАССИЧЕСКИЕ 3D-РАМКИ WINDOWS 98 / XP
-           ========================================================= */
-        .win-raised {
-            background: var(--win-bg);
-            border-top: 2px solid var(--win-light);
-            border-left: 2px solid var(--win-light);
-            border-right: 2px solid var(--win-dark);
-            border-bottom: 2px solid var(--win-dark);
-            box-shadow: inset 1px 1px 0 var(--win-mid), inset -1px -1px 0 var(--win-shadow), 3px 3px 0 rgba(0, 0, 0, 0.35);
-        }
-
-        .win-sunken {
-            background: #ffffff;
-            border-top: 2px solid var(--win-shadow);
-            border-left: 2px solid var(--win-shadow);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            box-shadow: inset 1px 1px 0 var(--win-dark);
-        }
-
-        .win-sunken-gray {
-            background: var(--win-bg-xp);
-            border-top: 2px solid var(--win-shadow);
-            border-left: 2px solid var(--win-shadow);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-        }
-
-        /* Кнопки Win98/XP */
-        .win-btn {
-            font-family: Tahoma, Verdana, sans-serif;
-            font-size: 12px;
-            font-weight: bold;
-            color: #111;
-            background: var(--win-bg);
-            border-top: 2px solid var(--win-light);
-            border-left: 2px solid var(--win-light);
-            border-right: 2px solid var(--win-dark);
-            border-bottom: 2px solid var(--win-dark);
-            box-shadow: inset -1px -1px 0 var(--win-shadow);
-            padding: 6px 10px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            line-height: 1.1;
-            transition: none;
-        }
-
-        .win-btn:active:not(:disabled) {
-            border-top: 2px solid var(--win-dark);
-            border-left: 2px solid var(--win-dark);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            box-shadow: inset 1px 1px 0 var(--win-shadow);
-            padding-top: 7px;
-            padding-left: 11px;
-            padding-bottom: 5px;
-            padding-right: 9px;
-        }
-
-        .win-btn-emerald {
-            background: #0d6e4c;
-            color: #f4fff8;
-            border-top-color: #34d399;
-            border-left-color: #34d399;
-            border-right-color: #063826;
-            border-bottom-color: #063826;
-            box-shadow: inset -1px -1px 0 #094f36;
-        }
-
-        .win-btn-fire {
-            background: #b91c1c;
-            color: #fff5f5;
-            border-top-color: #f87171;
-            border-left-color: #f87171;
-            border-right-color: #450a0a;
-            border-bottom-color: #450a0a;
-            box-shadow: inset -1px -1px 0 #7f1d1d;
-        }
-
-        .win-btn-overdone {
-            background: #3f3f46;
-            color: #f4f4f5;
-            border-top-color: #71717a;
-            border-left-color: #71717a;
-            border-right-color: #18181b;
-            border-bottom-color: #18181b;
-        }
-
-        /* =========================================================
-           ЗАГОЛОВКИ ОКОН (TITLE BAR)
-           ========================================================= */
-        .title-bar {
-            background: linear-gradient(90deg, var(--title-start) 0%, var(--title-end) 100%);
-            color: #ffffff;
-            padding: 4px 5px 4px 7px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-        }
-
-        .title-bar-text {
-            font-family: "Courier New", Courier, monospace;
-            font-weight: bold;
-            font-size: 12px;
-            letter-spacing: 0.2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .title-lime {
-            color: var(--acid-lime);
-        }
-
-        .title-controls {
-            display: flex;
-            gap: 2px;
-            flex-shrink: 0;
-        }
-
-        .win-ctrl-btn {
-            width: 18px;
-            height: 17px;
-            background: var(--win-bg);
-            border-top: 1.5px solid var(--win-light);
-            border-left: 1.5px solid var(--win-light);
-            border-right: 1.5px solid var(--win-dark);
-            border-bottom: 1.5px solid var(--win-dark);
-            color: #000;
-            font-family: Tahoma, sans-serif;
-            font-weight: bold;
-            font-size: 11px;
-            line-height: 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            padding: 0;
-        }
-
-        .win-ctrl-btn:active {
-            border-top: 1.5px solid var(--win-dark);
-            border-left: 1.5px solid var(--win-dark);
-            border-right: 1.5px solid var(--win-light);
-            border-bottom: 1.5px solid var(--win-light);
-        }
-
-        /* =========================================================
-           ОСНОВНОЙ КОНТЕЙНЕР (MOBILE-FIRST)
-           ========================================================= */
-        .desktop-wrap {
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto;
-            padding: 10px 8px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        /* =========================================================
-           ВЕРХНЕЕ ТЕРМИНАЛЬНОЕ ОКНО С КАЛЛИГРАФИЕЙ
-           ========================================================= */
-        .terminal-header-body {
-            background: #080808;
-            color: #e4e4e7;
-            padding: 10px 11px;
-            border-top: 2px solid var(--win-dark);
-            border-left: 2px solid var(--win-dark);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            margin: 3px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .emblem-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .arabic-emblem {
-            width: 54px;
-            height: 54px;
-            border-radius: 50%;
-            background: #ffffff;
-            color: #000000;
-            border: 2px solid #52525b;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            font-size: 16px;
-            font-weight: 800;
-            font-family: "Traditional Arabic", "Geeza Pro", "Arial", serif;
-            direction: rtl;
-            transition: box-shadow 0.25s ease, border-color 0.25s ease;
-            cursor: pointer;
-        }
-
-        .arabic-emblem:hover, .arabic-emblem:active {
-            border-color: var(--gold);
-            box-shadow: 0 0 14px rgba(20, 160, 111, 0.75), 0 0 6px rgba(212, 175, 55, 0.8);
-        }
-
-        .sys-title-block {
-            min-width: 0;
-        }
-
-        .sys-name {
-            font-family: "Courier New", Courier, monospace;
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--acid-lime);
-            line-height: 1.1;
-            letter-spacing: 0.5px;
-        }
-
-        .sys-badge {
-            display: inline-block;
-            margin-top: 4px;
-            padding: 2px 6px;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 10px;
-            font-weight: bold;
-            color: #a7f3d0;
-            background: linear-gradient(90deg, #0b2259 0%, #0d6e4c 100%);
-            border: 1px solid #14a06f;
-            letter-spacing: 0.3px;
-        }
-
-        .bismillah-btn {
-            font-family: "Traditional Arabic", "Geeza Pro", Tahoma, serif;
-            font-size: 14px;
-            padding: 5px 9px;
-            flex-shrink: 0;
-        }
-
-        .blessing-bar {
-            display: none;
-            margin: 0 3px 3px;
-            padding: 7px 9px;
-            background: #06281d;
-            border: 1px solid var(--gold);
-            color: #fef3c7;
-            font-size: 11px;
-            line-height: 1.4;
-        }
-        .blessing-bar.open {
-            display: block;
-        }
-
-        /* =========================================================
-           МЕНЮ И ВКЛАДКИ (WINDOWS MENU BAR + TABS)
-           ========================================================= */
-        .menu-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 3px 6px;
-            background: var(--win-bg-xp);
-            border-bottom: 1px solid var(--win-shadow);
-            font-size: 11px;
-            color: #111;
-        }
-
-        .menu-items {
-            display: flex;
-            gap: 10px;
-        }
-
-        .menu-items span {
-            cursor: pointer;
-        }
-        .menu-items span:hover {
-            background: var(--title-start);
-            color: #fff;
-            padding: 0 3px;
-            margin: 0 -3px;
-        }
-
-        .win-tabs {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 3px;
-            padding: 6px 6px 0;
-            background: var(--win-bg);
-            border-bottom: 2px solid var(--win-light);
-        }
-
-        .win-tab {
-            background: #b5b5b5;
-            border-top: 2px solid var(--win-light);
-            border-left: 2px solid var(--win-light);
-            border-right: 2px solid var(--win-dark);
-            border-bottom: none;
-            padding: 6px 2px;
-            font-size: 10.5px;
-            font-weight: bold;
-            color: #222;
-            cursor: pointer;
-            text-align: center;
-            border-radius: 3px 3px 0 0;
-            position: relative;
-            top: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .win-tab {
-            background: #b5b5b5;
-            border-top: 2px solid var(--win-light);
-            border-left: 2px solid var(--win-light);
-            border-right: 2px solid var(--win-dark);
-            border-bottom: none;
-            padding: 6px 4px;
-            font-size: 11px;
-            font-weight: bold;
-            color: #222;
-            cursor: pointer;
-            text-align: center;
-            border-radius: 3px 3px 0 0;
-            position: relative;
-            top: 2px;
-        }
-
-        .win-tab.active {
-            background: var(--win-bg-xp);
-            color: #000;
-            padding-bottom: 8px;
-            z-index: 2;
-            box-shadow: inset 0 2px 0 var(--emerald);
-        }
-
-        /* =========================================================
-           ОКНО НАПОМИНАНИЯ (warning.sys)
-           ========================================================= */
-        .warning-body {
-            padding: 8px 10px;
-            background: #fffbeb;
-            margin: 3px;
-            border-top: 1px solid var(--win-shadow);
-            border-left: 1px solid var(--win-shadow);
-            border-right: 1px solid var(--win-light);
-            border-bottom: 1px solid var(--win-light);
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-        }
-
-        .warning-icon {
-            width: 28px;
-            height: 28px;
-            background: #facc15;
-            border: 2px solid #854d0e;
-            color: #000;
-            font-weight: 900;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
-        }
-
-        .warning-text {
-            font-size: 12px;
-            line-height: 1.38;
-            color: #1c1917;
-        }
-
-        /* =========================================================
-           ФОРМА ДОБАВЛЕНИЯ И КАРТОЧКИ ЛИСТКА
-           ========================================================= */
-        .window-content {
-            padding: 9px;
-            background: var(--win-bg-xp);
-        }
-
-        .form-box {
-            padding: 8px;
-            margin-bottom: 10px;
-            background: var(--win-bg);
-            border: 1px solid var(--win-shadow);
-            box-shadow: inset 1px 1px 0 var(--win-light);
-        }
-
-        .win-input {
-            width: 100%;
-            padding: 6px 8px;
-            font-family: Tahoma, Verdana, sans-serif;
-            font-size: 12px;
-            color: #000;
-            background: #fff;
-            border-top: 2px solid var(--win-shadow);
-            border-left: 2px solid var(--win-shadow);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            outline: none;
-            margin-bottom: 6px;
-        }
-
-        .win-input:focus {
-            background: #fefff0;
-        }
-
-        .form-row {
-            display: flex;
-            gap: 6px;
-        }
-
-        .form-row .win-input {
-            margin-bottom: 0;
-            flex: 1;
-        }
-
-        /* Карточка задачи — ретро-листок внутри XP */
-        .task-card {
-            background: #f8f7f2;
-            border-top: 2px solid var(--win-shadow);
-            border-left: 2px solid var(--win-shadow);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            padding: 9px;
-            margin-bottom: 8px;
-            position: relative;
-            overflow: hidden;
-            transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.35s ease, padding 0.35s ease;
-        }
-
-        .task-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 6px;
-            margin-bottom: 4px;
-        }
-
-        .task-title {
-            font-size: 13px;
-            font-weight: bold;
-            color: #000;
-            line-height: 1.3;
-            word-break: break-word;
-        }
-
-        .task-counters {
-            display: flex;
-            gap: 4px;
-            flex-shrink: 0;
-        }
-
-        .mini-tag {
-            font-family: "Courier New", Courier, monospace;
-            font-size: 10px;
-            font-weight: bold;
-            padding: 1px 5px;
-            border: 1px solid #000;
-        }
-        .mini-tag-peak {
-            background: #d1fae5;
-            color: #065f46;
-            border-color: #059669;
-        }
-        .mini-tag-over {
-            background: #fee2e2;
-            color: #991b1b;
-            border-color: #dc2626;
-        }
-        .mini-tag-sphere {
-            background: #e0f2fe;
-            color: #075985;
-            border-color: #0284c7;
-        }
-
-        /* =========================================================
-           СФЕРЫ / КОПИЛКА ПЛЮСОВ (sfery.exe)
-           ========================================================= */
-        .spheres-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .sphere-win {
-            background: var(--win-bg);
-            border-top: 2px solid var(--win-light);
-            border-left: 2px solid var(--win-light);
-            border-right: 2px solid var(--win-dark);
-            border-bottom: 2px solid var(--win-dark);
-            box-shadow: inset -1px -1px 0 var(--win-shadow);
-            padding: 3px;
-        }
-
-        .sphere-head {
-            background: linear-gradient(90deg, var(--title-start) 0%, var(--title-end) 100%);
-            color: #fff;
-            padding: 5px 7px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .sphere-head-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-        }
-
-        .sphere-icon-box {
-            width: 38px;
-            height: 38px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(0, 0, 0, 0.28);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            padding: 2px;
-        }
-
-        .sphere-icon-box svg {
-            width: 32px;
-            height: 32px;
-            display: block;
-            image-rendering: pixelated;
-        }
-
-        .sphere-name {
-            font-family: "Courier New", Courier, monospace;
-            font-size: 13px;
-            font-weight: bold;
-            color: var(--acid-lime);
-            line-height: 1.1;
-        }
-
-        .sphere-sub {
-            font-size: 10px;
-            color: #e2e8f0;
-            margin-top: 2px;
-        }
-
-        .sphere-score-badge {
-            font-family: "Courier New", Courier, monospace;
-            font-size: 13px;
-            font-weight: bold;
-            background: #080808;
-            color: var(--acid-lime);
-            border: 1px solid var(--emerald-bright);
-            padding: 2px 7px;
-            flex-shrink: 0;
-        }
-
-        .sphere-body {
-            background: #ffffff;
-            border-top: 2px solid var(--win-shadow);
-            border-left: 2px solid var(--win-shadow);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            margin-top: 3px;
-            max-height: 135px;
-            overflow-y: auto;
-        }
-
-        .sphere-plus-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            padding: 5px 8px;
-            border-bottom: 1px solid #e4e4e7;
-            font-size: 11.5px;
-            color: #111;
-        }
-
-        .sphere-plus-row:last-child {
-            border-bottom: none;
-        }
-
-        .sphere-plus-row:nth-child(even) {
-            background: #f4f4f5;
-        }
-
-        .sphere-plus-mark {
-            color: #0d6e4c;
-            font-weight: 900;
-            font-family: "Courier New", Courier, monospace;
-            margin-right: 4px;
-        }
-
-        .sphere-empty {
-            padding: 10px 8px;
-            font-size: 11px;
-            color: #666;
-            text-align: center;
-        }
-
-        .task-hint {
-            font-size: 11px;
-            color: #3f3f46;
-            border-left: 3px solid var(--emerald);
-            padding-left: 7px;
-            margin: 5px 0 9px;
-            line-height: 1.35;
-        }
-
-        .task-actions {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 5px;
-        }
-
-        .task-actions .win-btn {
-            font-size: 11px;
-            padding: 6px 4px;
-        }
-
-        /* Вспышки отклика */
-        @keyframes peakFlash {
-            0% { background: #a7f3d0; }
-            100% { background: #f8f7f2; }
-        }
-        .flash-peak {
-            animation: peakFlash 0.7s ease-out;
-        }
-
-        @keyframes overFlash {
-            0% { background: #fecaca; transform: translateX(-2px); }
-            50% { transform: translateX(2px); }
-            100% { background: #f8f7f2; transform: translateX(0); }
-        }
-        .flash-over {
-            animation: overFlash 0.55s ease-out;
-        }
-
-        .burning-card {
-            pointer-events: none;
-        }
-
-        /* =========================================================
-           СТАТИСТИКА (XP SEGMENTED PROGRESS BARS + TERMINAL VERDICT)
-           ========================================================= */
-        .period-switch {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            margin-bottom: 10px;
-        }
-
-        .period-btn.active {
-            background: var(--title-start);
-            color: var(--acid-lime);
-            border-top-color: #4f46e5;
-            border-left-color: #4f46e5;
-        }
-
-        .verdict-terminal {
-            background: #080808;
-            color: #d4d4d8;
-            border-top: 2px solid var(--win-dark);
-            border-left: 2px solid var(--win-dark);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            padding: 10px;
-            margin-bottom: 10px;
-            font-family: "Courier New", Courier, monospace;
-        }
-
-        .verdict-title {
-            font-size: 12px;
-            font-weight: bold;
-            margin-bottom: 4px;
-            color: var(--acid-lime);
-        }
-
-        .verdict-text {
-            font-size: 11px;
-            line-height: 1.45;
-        }
-
-        .xp-progress-block {
-            margin-bottom: 10px;
-            background: var(--win-bg);
-            padding: 8px;
-            border: 1px solid var(--win-shadow);
-            box-shadow: inset 1px 1px 0 var(--win-light);
-        }
-
-        .xp-bar-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 4px;
-        }
-
-        /* Сегментированный прогресс-бар в стиле Windows XP */
-        .xp-bar-track {
-            height: 18px;
-            background: #ffffff;
-            border-top: 2px solid var(--win-shadow);
-            border-left: 2px solid var(--win-shadow);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            padding: 2px;
-            overflow: hidden;
-        }
-
-        .xp-bar-fill {
-            height: 100%;
-            width: 0%;
-            transition: width 0.45s ease;
-        }
-
-        .xp-fill-green {
-            background: repeating-linear-gradient(
-                90deg,
-                #0d6e4c 0px,
-                #16a34a 8px,
-                transparent 8px,
-                transparent 11px
-            );
-        }
-
-        .xp-fill-red {
-            background: repeating-linear-gradient(
-                90deg,
-                #991b1b 0px,
-                #dc2626 8px,
-                transparent 8px,
-                transparent 11px
-            );
-        }
-
-        .xp-fill-blue {
-            background: repeating-linear-gradient(
-                90deg,
-                #000080 0px,
-                #1084d0 8px,
-                transparent 8px,
-                transparent 11px
-            );
-        }
-
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            margin-bottom: 10px;
-        }
-
-        .stat-box {
-            background: #fff;
-            border-top: 2px solid var(--win-shadow);
-            border-left: 2px solid var(--win-shadow);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            padding: 7px 4px;
-            text-align: center;
-        }
-
-        .stat-num {
-            font-family: "Courier New", Courier, monospace;
-            font-size: 20px;
-            font-weight: bold;
-            line-height: 1.1;
-        }
-
-        .stat-lbl {
-            font-size: 10px;
-            color: #444;
-            margin-top: 3px;
-            line-height: 1.2;
-        }
-
-        /* =========================================================
-           ПЕПЕЛИЩЕ (ARCHIVE)
-           ========================================================= */
-        .ash-counter-banner {
-            background: #18181b;
-            color: #fef08a;
-            padding: 8px 10px;
-            border: 2px inset var(--win-shadow);
-            margin-bottom: 8px;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .ash-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 8px;
-            background: #ffffff;
-            border-bottom: 1px solid #d4d4d8;
-            font-size: 12px;
-        }
-
-        .ash-row:nth-child(even) {
-            background: #f4f4f5;
-        }
-
-        .ash-time {
-            font-family: "Courier New", Courier, monospace;
-            font-size: 10px;
-            color: #666;
-            flex-shrink: 0;
-        }
-
-        /* =========================================================
-           НИЖНЯЯ ПАНЕЛЬ ЗАДАЧ (WINDOWS TASKBAR)
-           ========================================================= */
-        .taskbar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 36px;
-            background: var(--win-bg);
-            border-top: 2px solid var(--win-light);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 2px 4px;
-            gap: 6px;
-            z-index: 100;
-            box-shadow: 0 -1px 0 #000;
-        }
-
-        .taskbar-left {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .start-btn {
-            height: 28px;
-            padding: 0 8px;
-            font-weight: bold;
-            font-size: 12px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-        }
-
-        .retro-flag {
-            display: grid;
-            grid-template-columns: 6px 6px;
-            grid-template-rows: 6px 6px;
-            gap: 1px;
-        }
-        .rf-1 { background: #ef4444; }
-        .rf-2 { background: #22c55e; }
-        .rf-3 { background: #3b82f6; }
-        .rf-4 { background: #eab308; }
-
-        .taskbar-active-tab {
-            height: 28px;
-            background: #080808;
-            color: var(--acid-lime);
-            font-family: "Courier New", Courier, monospace;
-            font-size: 12px;
-            font-weight: bold;
-            padding: 0 10px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            border-top: 2px solid var(--win-dark);
-            border-left: 2px solid var(--win-dark);
-            border-right: 2px solid var(--win-light);
-            border-bottom: 2px solid var(--win-light);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 190px;
-        }
-
-        .systray {
-            height: 28px;
-            background: var(--win-bg-xp);
-            border-top: 1.5px solid var(--win-shadow);
-            border-left: 1.5px solid var(--win-shadow);
-            border-right: 1.5px solid var(--win-light);
-            border-bottom: 1.5px solid var(--win-light);
-            padding: 0 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 12px;
-            font-weight: bold;
-            color: #111;
-            flex-shrink: 0;
-        }
-
-        /* =========================================================
-           CANVAS ОГНЯ, МОДАЛКА И TOASTS
-           ========================================================= */
-        #fireCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 9999;
-        }
-
-        .toast-wrap {
-            position: fixed;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 500;
-            width: 92%;
-            max-width: 440px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            pointer-events: none;
-        }
-
-        .win-toast {
-            background: #ffffe1;
-            color: #000;
-            border: 1.5px solid #000;
-            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
-            padding: 7px 10px;
-            font-size: 12px;
-            font-weight: bold;
-            opacity: 0;
-            transform: translateY(-8px);
-            transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-
-        .win-toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Ретро-модалка сброса */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.55);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 600;
-            padding: 16px;
-        }
-        .modal-backdrop.open {
-            display: flex;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* =========================================================
-           ТЁМНАЯ ТЕМА (НОЧНОЙ XP / ЛУНА)
-           ========================================================= */
-        .theme-toggle-btn {
-            font-size: 14px;
-            padding: 5px 8px;
-            min-width: 34px;
-        }
-
-        body.dark-theme {
-            --win-bg: #1e2228;
-            --win-bg-xp: #16191e;
-            --win-light: #3b424d;
-            --win-mid: #282d35;
-            --win-shadow: #0b0d10;
-            --win-dark: #050608;
-            --title-start: #041d15;
-            --title-end: #0d6e4c;
-            color: #e4e4e7;
-            background-color: #050a0c;
-            background-image:
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E"),
-                radial-gradient(ellipse 140% 55% at 50% 108%, #0a2e1f 0%, #061c14 42%, transparent 43%),
-                radial-gradient(ellipse 120% 45% at 20% 105%, #0d3b27 0%, #051610 48%, transparent 49%),
-                linear-gradient(180deg, #040812 0%, #091529 38%, #0c2233 62%, #061b14 63%, #020a07 100%);
-        }
-
-        body.dark-theme .win-btn {
-            color: #f4f4f5;
-        }
-
-        body.dark-theme .win-ctrl-btn {
-            background: #252a32;
-            color: #e4e4e7;
-        }
-
-        body.dark-theme .win-sunken {
-            background: #0d1014;
-            color: #e4e4e7;
-        }
-
-        body.dark-theme .menu-bar {
-            color: #d4d4d8;
-        }
-
-        body.dark-theme .win-tab {
-            background: #111418;
-            color: #a1a1aa;
-        }
-
-        body.dark-theme .win-tab.active {
-            background: var(--win-bg-xp);
-            color: var(--acid-lime);
-            box-shadow: inset 0 2px 0 var(--gold);
-        }
-
-        body.dark-theme .warning-body {
-            background: #1b1407;
-        }
-
-        body.dark-theme .warning-text {
-            color: #fde68a;
-        }
-
-        body.dark-theme .win-input {
-            background: #0a0c10;
-            color: #f4f4f5;
-        }
-
-        body.dark-theme .win-input:focus {
-            background: #0d1914;
-        }
-
-        body.dark-theme .task-card {
-            background: #11151a;
-        }
-
-        body.dark-theme .task-title {
-            color: #f4f4f5;
-        }
-
-        body.dark-theme .task-hint {
-            color: #a1a1aa;
-            border-left-color: var(--gold);
-        }
-
-        body.dark-theme .stat-box {
-            background: #0d1014;
-        }
-
-        body.dark-theme .stat-lbl {
-            color: #a1a1aa;
-        }
-
-        body.dark-theme .xp-bar-track {
-            background: #090b0e;
-        }
-
-        body.dark-theme .xp-bar-label span:first-child {
-            color: #e4e4e7 !important;
-        }
-
-        body.dark-theme #numPeak { color: #34d399 !important; }
-        body.dark-theme #numOver { color: #f87171 !important; }
-        body.dark-theme #numBurn { color: #60a5fa !important; }
-
-        body.dark-theme .ash-row {
-            background: #11151a;
-            color: #e4e4e7;
-            border-bottom-color: #272b33;
-        }
-
-        body.dark-theme .ash-row:nth-child(even) {
-            background: #0c0f13;
-        }
-
-        body.dark-theme .ash-time {
-            color: #9ca3af;
-        }
-
-        body.dark-theme .mini-tag-sphere {
-            background: #082f49;
-            color: #7dd3fc;
-            border-color: #0284c7;
-        }
-
-        body.dark-theme .sphere-body {
-            background: #0d1014;
-        }
-
-        body.dark-theme .sphere-plus-row {
-            color: #e4e4e7;
-            border-bottom-color: #272b33;
-        }
-
-        body.dark-theme .sphere-plus-row:nth-child(even) {
-            background: #12161c;
-        }
-
-        body.dark-theme .sphere-plus-mark {
-            color: #34d399;
-        }
-
-        body.dark-theme .sphere-empty {
-            color: #9ca3af;
-        }
-
-        body.dark-theme .systray {
-            color: #e4e4e7;
-        }
-
-        body.dark-theme .win-toast {
-            background: #081c15;
-            color: var(--acid-lime);
-            border-color: var(--emerald-bright);
-        }
-
-        body.dark-theme .flash-peak {
-            animation: peakFlashDark 0.7s ease-out;
-        }
-
-        body.dark-theme .flash-over {
-            animation: overFlashDark 0.55s ease-out;
-        }
-
-        @keyframes peakFlashDark {
-            0% { background: #064e3b; }
-            100% { background: #11151a; }
-        }
-
-        @keyframes overFlashDark {
-            0% { background: #7f1d1d; transform: translateX(-2px); }
-            50% { transform: translateX(2px); }
-            100% { background: #11151a; transform: translateX(0); }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>himma.sys — هِمَّة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --w95-bg: #008080;
+      --w95-silver: #C0C0C0;
+      --w95-light: #FFFFFF;
+      --w95-hilite: #DFDFDF;
+      --w95-shadow: #808080;
+      --w95-dark: #000000;
+      --w95-navy: #000080;
+      --w95-navy-2: #1084D0;
+      --tg-safe-top: env(safe-area-inset-top, 0px);
+      --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--w95-bg);
+      color: var(--w95-dark);
+      font-family: "MS Sans Serif", "Tahoma", "Arial", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: none;
+    }
+
+    body.dark-mode {
+      --w95-bg: #000044;
+    }
+
+    .arabic {
+      font-family: "Amiri", "Traditional Arabic", serif;
+    }
+
+    .mono-ui {
+      font-family: "Courier New", monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tg-top-spacer {
+      width: 100%;
+      height: var(--tg-safe-top);
+      background-color: #000000;
+      flex-shrink: 0;
+    }
+
+    .desktop-wrap {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 8px 8px calc(44px + var(--tg-safe-bottom));
+    }
+
+    /* ================= WINDOWS 95 CORE ================= */
+    .w95-window {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow:
+        inset 1px 1px 0 var(--w95-hilite),
+        inset -1px -1px 0 var(--w95-shadow),
+        3px 3px 0 rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .w95-titlebar {
+      background: linear-gradient(90deg, var(--w95-navy) 0%, var(--w95-navy-2) 100%);
+      color: var(--w95-light);
+      padding: 3px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .w95-titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .w95-cap-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .w95-cap-btn {
+      width: 16px;
+      height: 14px;
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 1px solid var(--w95-light);
+      border-left: 1px solid var(--w95-light);
+      border-right: 1px solid var(--w95-dark);
+      border-bottom: 1px solid var(--w95-dark);
+      box-shadow: inset -1px -1px 0 var(--w95-shadow);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .w95-cap-btn:active {
+      border-top: 1px solid var(--w95-dark);
+      border-left: 1px solid var(--w95-dark);
+      border-right: 1px solid var(--w95-light);
+      border-bottom: 1px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+    }
+
+    .w95-sunken {
+      background-color: var(--w95-silver);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-dark);
+    }
+
+    .w95-field-box {
+      background-color: var(--w95-light);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-dark);
+    }
+
+    .w95-btn {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow: inset -1px -1px 0 var(--w95-shadow);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .w95-btn:active {
+      border-top: 2px solid var(--w95-dark);
+      border-left: 2px solid var(--w95-dark);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+      padding-top: 6px;
+      padding-bottom: 4px;
+    }
+
+    .w95-btn-primary {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow:
+        inset 0 0 0 1px var(--w95-dark),
+        inset -2px -2px 0 var(--w95-shadow);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .w95-btn-burn {
+      color: #800000;
+    }
+
+    /* ================= MENU BAR ================= */
+    .menu-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      border-bottom: 1px solid var(--w95-shadow);
+      background-color: var(--w95-silver);
+      gap: 4px;
+    }
+
+    .menu-items {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .menu-item-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #000000;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .menu-item-btn:hover,
+    .menu-item-btn.open {
+      background-color: var(--w95-navy);
+      color: #FFFFFF;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 4px;
+      min-width: 190px;
+      background-color: var(--w95-silver);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+      padding: 2px;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #000000;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+      background-color: var(--w95-navy);
+      color: #FFFFFF;
+    }
+
+    .dropdown-sep {
+      height: 1px;
+      background-color: var(--w95-shadow);
+      border-bottom: 1px solid var(--w95-light);
+      margin: 3px 2px;
+    }
+
+    /* ================= ALERT ================= */
+    .reminder-alert {
+      margin: 6px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background-color: #FFFFE1;
+      border: 1px solid #000000;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .alert-icon {
+      width: 18px;
+      height: 18px;
+      background-color: #FFCC00;
+      color: #000000;
+      border: 1px solid #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* ================= TABS ================= */
+    .win-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      padding: 4px 6px 0;
+      border-bottom: 2px solid var(--w95-light);
+    }
+
+    .win-tab {
+      background-color: var(--w95-silver);
+      color: #000000;
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: none;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      top: 0;
+    }
+
+    .win-tab.active {
+      background-color: var(--w95-silver);
+      padding-top: 7px;
+      margin-bottom: -2px;
+      z-index: 2;
+      border-bottom: 2px solid var(--w95-silver);
+    }
+
+    .tab-panel {
+      padding: 8px;
+    }
+
+    /* ================= FORMS & INPUTS ================= */
+    .form-box {
+      padding: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .win-input,
+    .win-select {
+      width: 100%;
+      background-color: var(--w95-light);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-dark);
+      padding: 5px 7px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* ================= TASK CARDS ================= */
+    .task-card {
+      background-color: var(--w95-light);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-dark);
+      padding: 8px;
+      margin-bottom: 7px;
+      position: relative;
+      overflow: hidden;
+      transition: max-height 0.28s ease, opacity 0.28s ease, margin 0.28s ease, padding 0.28s ease;
+    }
+
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .task-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.3;
+    }
+
+    .task-badges {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .w95-badge {
+      background-color: var(--w95-silver);
+      color: #000000;
+      border: 1px solid #808080;
+      padding: 1px 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .w95-badge-ok {
+      background-color: #008000;
+      color: #FFFFFF;
+      border-color: #000000;
+    }
+
+    .w95-badge-warn {
+      background-color: #800000;
+      color: #FFFFFF;
+      border-color: #000000;
+    }
+
+    .task-note {
+      font-size: 11px;
+      color: #404040;
+      margin: 5px 0 7px;
+      line-height: 1.3;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .task-actions .w95-btn,
+    .task-actions .w95-btn-primary {
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+
+    @keyframes flashPulse {
+      0% { background-color: #FFFFC0; }
+      100% { background-color: #FFFFFF; }
+    }
+    .flash-pulse {
+      animation: flashPulse 0.45s ease;
+    }
+
+    /* ================= SUMMARY BAR ================= */
+    .summary-bar {
+      background-color: var(--w95-navy);
+      color: #FFFFFF;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    /* ================= SPHERES ================= */
+    .spheres-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sphere-panel {
+      background-color: var(--w95-silver);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+    }
+
+    .sphere-header {
+      background: linear-gradient(90deg, var(--w95-navy) 0%, var(--w95-navy-2) 100%);
+      color: #FFFFFF;
+      padding: 4px 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sphere-header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sphere-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      border: 1px solid #808080;
+    }
+
+    .sphere-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .sphere-count {
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: #000000;
+      color: #C6FF00;
+      padding: 1px 6px;
+    }
+
+    .sphere-list {
+      background-color: #FFFFFF;
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+
+    .sphere-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+      border-bottom: 1px dotted #808080;
+    }
+
+    .sphere-row:last-child {
+      border-bottom: none;
+    }
+
+    .sphere-empty {
+      padding: 6px 2px;
+      color: #606060;
+    }
+
+    /* ================= STATS ================= */
+    .period-switch {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .period-switch .w95-btn,
+    .period-switch .w95-btn-primary {
+      flex: 1;
+    }
+
+    .verdict-box {
+      background-color: #FFFFFF;
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .verdict-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .verdict-desc {
+      font-size: 11px;
+      color: #404040;
+      line-height: 1.3;
+    }
+
+    .bar-block {
+      margin-bottom: 8px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .xp-track {
+      height: 16px;
+      background-color: #FFFFFF;
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      padding: 2px;
+    }
+
+    .xp-fill-ok {
+      height: 100%;
+      width: 0%;
+      background-color: var(--w95-navy);
+      transition: width 0.25s ease;
+    }
+
+    .xp-fill-warn {
+      height: 100%;
+      width: 0%;
+      background-color: #800000;
+      transition: width 0.25s ease;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .stat-cell {
+      background-color: #FFFFFF;
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: "Courier New", monospace;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: #404040;
+      margin-top: 2px;
+    }
+
+    /* ================= ARCHIVE 13 ================= */
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .archive-row {
+      background-color: #FFFFFF;
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      padding: 8px;
+    }
+
+    .archive-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .archive-meta {
+      font-size: 10.5px;
+      color: #606060;
+      margin: 4px 0 6px;
+    }
+
+    .archive-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ================= TASKBAR & START MENU (W95) ================= */
+    .w95-taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      padding: 3px 4px calc(3px + var(--tg-safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .w95-start-btn {
+      background-color: var(--w95-silver);
+      color: var(--w95-dark);
+      border-top: 2px solid var(--w95-light);
+      border-left: 2px solid var(--w95-light);
+      border-right: 2px solid var(--w95-dark);
+      border-bottom: 2px solid var(--w95-dark);
+      box-shadow: inset -1px -1px 0 var(--w95-shadow);
+      padding: 2px 7px;
+      height: 24px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .w95-start-btn.active,
+    .w95-start-btn:active {
+      border-top: 2px solid var(--w95-dark);
+      border-left: 2px solid var(--w95-dark);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+    }
+
+    .w95-task-item {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      background-color: #DCDCD8;
+      border-top: 2px solid var(--w95-dark);
+      border-left: 2px solid var(--w95-dark);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      box-shadow: inset 1px 1px 0 var(--w95-shadow);
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .w95-tray {
+      height: 24px;
+      background-color: var(--w95-silver);
+      border-top: 2px solid var(--w95-shadow);
+      border-left: 2px solid var(--w95-shadow);
+      border-right: 2px solid var(--w95-light);
+      border-bottom: 2px solid var(--w95-light);
+      padding: 0 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .w95-start-menu {
+      position: fixed;
+      left: 4px;
+      bottom: calc(32px + var(--tg-safe-bottom));
+      z-index: 45;
+      width: 220px;
+      display: none;
+    }
+
+    .w95-start-menu.open {
+      display: block;
+    }
+
+    .w95-start-banner {
+      width: 24px;
+      background: linear-gradient(180deg, #000080 0%, #1084D0 75%, #000080 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* ================= CANVAS / TOAST / MODAL ================= */
+    #burnCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      width: 92%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .win-toast {
+      background-color: #FFFFE1;
+      color: #000000;
+      border: 1px solid #000000;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .win-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 600;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+  </style>
 </head>
 <body>
+  <canvas id="burnCanvas"></canvas>
+  <div id="toastWrap" class="toast-wrap"></div>
+  <div id="tgSpacer" class="tg-top-spacer"></div>
 
-    <!-- Холст для анимации огня, искр и пепла -->
-    <canvas id="fireCanvas"></canvas>
-
-    <!-- Всплывающие ретро-уведомления (вместо alert) -->
-    <div id="toastWrap" class="toast-wrap"></div>
-
-    <!-- Модальное окно подтверждения сброса (вместо confirm) -->
-    <div id="resetModal" class="modal-backdrop">
-        <div class="win-raised" style="width: 100%; max-width: 340px;">
-            <div class="title-bar">
-                <div class="title-bar-text">⚠️ reset.exe — <span class="title-lime">обнуление</span></div>
-                <div class="title-controls">
-                    <button class="win-ctrl-btn" id="closeResetX">×</button>
-                </div>
-            </div>
-            <div class="window-content">
-                <p style="margin: 0 0 12px; font-size: 12px; line-height: 1.4;">
-                    Сбросить все задачи, статистику и «Пепелище» к чистому листу (или вернуть демо-данные)?
-                </p>
-                <div style="display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap;">
-                    <button class="win-btn" id="cancelResetBtn">Отмена</button>
-                    <button class="win-btn win-btn-emerald" id="restoreDemoBtn">Демо-данные</button>
-                    <button class="win-btn win-btn-fire" id="wipeAllBtn">Сжечь всё</button>
-                </div>
-            </div>
+  <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ (СКРЫТО ПО УМОЛЧАНИЮ) -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="w95-window" style="width: 100%; max-width: 340px;">
+      <div class="w95-titlebar">
+        <span class="w95-titlebar-left">[!] himma.sys — подтверждение</span>
+        <button type="button" class="w95-cap-btn" id="modalCloseX">×</button>
+      </div>
+      <div style="padding: 12px;">
+        <p id="modalMsg" style="margin: 0 0 12px; font-size: 12px; line-height: 1.4;">Подтвердите действие.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 6px;">
+          <button type="button" class="w95-btn" id="modalCancelBtn">Отмена</button>
+          <button type="button" class="w95-btn-primary" id="modalConfirmBtn">Выполнить</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ГЛАВНОЕ РАБОЧЕЕ ОКНО -->
+  <div class="desktop-wrap">
+    <main class="w95-window">
+      <div class="w95-titlebar">
+        <div class="w95-titlebar-left" id="mainTitleText">
+          <span class="mono-ui text-[#C6FF00]">■</span>
+          <span>himma.sys — <span class="arabic">هِمَّة</span> [Листок]</span>
+        </div>
+        <div class="w95-cap-group">
+          <button type="button" class="w95-cap-btn" onclick="switchTab('sheet')">_</button>
+          <button type="button" class="w95-cap-btn" onclick="switchTab('stats')">□</button>
+          <button type="button" class="w95-cap-btn" onclick="switchTab('ash')">×</button>
+        </div>
+      </div>
+
+      <!-- Menu Bar -->
+      <div class="menu-bar">
+        <div class="menu-items">
+          <button type="button" class="menu-item-btn" id="fileMenuBtn">Файл</button>
+          <button type="button" class="menu-item-btn" onclick="switchTab('sheet')">Правка</button>
+          <button type="button" class="menu-item-btn" onclick="switchTab('spheres')">Химма</button>
+          <button type="button" class="menu-item-btn" onclick="switchTab('stats')">Вид</button>
+          <button type="button" class="menu-item-btn" onclick="showToast('himma.sys: «До пика» копит плюсы в Сферы. «13» сжигает кабалу.')">Справка</button>
+        </div>
+        <button type="button" class="w95-btn" id="themeToggleBtn" style="padding: 2px 6px; font-size: 11px;" title="Сменить фон">🌙</button>
+
+        <div class="dropdown-menu" id="fileDropdown">
+          <button type="button" class="dropdown-item" id="menuLoadDemo">Загрузить демо-данные</button>
+          <div class="dropdown-sep"></div>
+          <button type="button" class="dropdown-item" id="menuClearAll">Очистить всё (13)</button>
+        </div>
+      </div>
+
+      <!-- Persistent Reminder -->
+      <div class="reminder-alert">
+        <div class="alert-icon">!</div>
+        <div>
+          <strong>СИСТЕМНОЕ ПРЕДУПРЕЖДЕНИЕ:</strong> делать что-то без угара и романтизации — это кабала.
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="win-tabs">
+        <button type="button" class="win-tab active" id="tab-sheet" onclick="switchTab('sheet')">Листок</button>
+        <button type="button" class="win-tab" id="tab-spheres" onclick="switchTab('spheres')">Сферы</button>
+        <button type="button" class="win-tab" id="tab-stats" onclick="switchTab('stats')">Статистика</button>
+        <button type="button" class="win-tab" id="tab-ash" onclick="switchTab('ash')">13</button>
+      </div>
+
+      <!-- TAB 1: ЛИСТОК -->
+      <div id="view-sheet" class="tab-panel">
+        <form id="addTaskForm" class="w95-sunken form-box">
+          <input
+            type="text"
+            id="taskTitleInput"
+            class="win-input"
+            placeholder="Название дела на листок..."
+            autocomplete="off"
+            required
+          >
+          <select id="taskSphereInput" class="win-select" aria-label="Выбор сферы">
+            <option value="blog">Сфера: Блог (контент)</option>
+            <option value="hutzpa">Сфера: Хуцпа (контент)</option>
+            <option value="reels">Сфера: Рилсы (подписчики)</option>
+            <option value="personality">Сфера: Личность (решения, изменения)</option>
+          </select>
+          <div class="form-row">
+            <input
+              type="text"
+              id="taskNoteInput"
+              class="win-input"
+              placeholder="Как сделать в кайф / без трения?"
+              autocomplete="off"
+            >
+            <button type="submit" class="w95-btn-primary" style="white-space: nowrap;">+ Добавить</button>
+          </div>
+        </form>
+
+        <div class="section-head">
+          <span>АКТИВНЫЙ ЛИСТОК [ХИММА]:</span>
+          <span id="activeCountLabel">0 шт.</span>
+        </div>
+
+        <div id="taskList"></div>
+
+        <div id="emptySheet" class="hidden w95-field-box" style="padding: 16px 10px; text-align: center;">
+          <div style="font-weight: 700; font-size: 12px;">ЛИСТОК ЧИСТ</div>
+          <div style="font-size: 11px; margin-top: 4px; color: #404040;">Выписывай задачи выше и сжигай лишнее.</div>
+        </div>
+      </div>
+
+      <!-- TAB 2: СФЕРЫ -->
+      <div id="view-spheres" class="tab-panel hidden">
+        <div class="summary-bar">
+          <span>КОПИЛКА ПЛЮСОВ («ДО ПИКА»):</span>
+          <span id="totalSpheresPlus">+0</span>
+        </div>
+        <div id="spheresGrid" class="spheres-grid"></div>
+      </div>
+
+      <!-- TAB 3: СТАТИСТИКА -->
+      <div id="view-stats" class="tab-panel hidden">
+        <div class="period-switch">
+          <button type="button" class="w95-btn-primary" id="btnWeek" onclick="setPeriod('week')">Неделя (7 дн.)</button>
+          <button type="button" class="w95-btn" id="btnMonth" onclick="setPeriod('month')">Месяц (30 дн.)</button>
+        </div>
+
+        <div class="verdict-box">
+          <div class="verdict-title" id="verdictTitle">АНАЛИЗ СИСТЕМЫ...</div>
+          <div class="verdict-desc" id="verdictDesc"></div>
+        </div>
+
+        <div class="bar-block">
+          <div class="bar-label">
+            <span>Вышел до пика (кайф)</span>
+            <span id="peakPctText">0% (0)</span>
+          </div>
+          <div class="xp-track">
+            <div class="xp-fill-ok" id="peakBar"></div>
+          </div>
+        </div>
+
+        <div class="bar-block">
+          <div class="bar-label">
+            <span>Передержал (кабала)</span>
+            <span id="overPctText">0% (0)</span>
+          </div>
+          <div class="xp-track">
+            <div class="xp-fill-warn" id="overBar"></div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-cell">
+            <div class="stat-val" id="statPeakVal">0</div>
+            <div class="stat-lbl">До пика</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-val" id="statOverVal">0</div>
+            <div class="stat-lbl">Передержал</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-val" id="statBurnVal">0</div>
+            <div class="stat-lbl">Обнулено (13)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: 13 -->
+      <div id="view-ash" class="tab-panel hidden">
+        <div class="summary-bar">
+          <span>ОБНУЛЕНО ПО 13-МУ АРКАНУ:</span>
+          <span id="ashCountLabel">0 дел</span>
+        </div>
+        <div id="archiveList" class="archive-list"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- START MENU -->
+  <div id="startMenu" class="w95-start-menu w95-window">
+    <div style="display: flex;">
+      <div class="w95-start-banner">Windows95</div>
+      <div style="flex: 1; padding: 4px; display: flex; flex-direction: column; gap: 3px;">
+        <button type="button" class="w95-btn" style="text-align: left;" onclick="switchTab('sheet'); closeMenus();">Листок (himma.sys)</button>
+        <button type="button" class="w95-btn" style="text-align: left;" onclick="switchTab('spheres'); closeMenus();">Сферы (sfery.exe)</button>
+        <button type="button" class="w95-btn" style="text-align: left;" onclick="switchTab('stats'); closeMenus();">Статистика (stat.exe)</button>
+        <button type="button" class="w95-btn" style="text-align: left;" onclick="switchTab('ash'); closeMenus();">Архив 13 (13.exe)</button>
+        <div class="dropdown-sep"></div>
+        <button type="button" class="w95-btn" style="text-align: left;" onclick="toggleTheme(); closeMenus();">Сменить фон</button>
+        <button type="button" class="w95-btn" style="text-align: left;" onclick="promptLoadDemo(); closeMenus();">Демо-данные</button>
+        <button type="button" class="w95-btn w95-btn-burn" style="text-align: left;" onclick="promptClearAll(); closeMenus();">Очистить всё</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM TASKBAR -->
+  <footer class="w95-taskbar">
+    <button type="button" class="w95-start-btn" id="startBtn">
+      <svg width="16" height="14" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="0" y="2" width="1" height="1" fill="#000000"/>
+        <rect x="1" y="1" width="1" height="1" fill="#000000"/>
+        <rect x="2" y="3" width="5" height="4" fill="#FF0000"/>
+        <rect x="8" y="2" width="5" height="4" fill="#00AA00"/>
+        <rect x="2" y="8" width="5" height="4" fill="#0000FF"/>
+        <rect x="8" y="7" width="5" height="4" fill="#FFCC00"/>
+      </svg>
+      <span>Пуск</span>
+    </button>
+
+    <div style="width: 2px; height: 20px; border-left: 1px solid #808080; border-right: 1px solid #FFFFFF;"></div>
+
+    <div class="w95-task-item" onclick="switchTab('sheet')">
+      <span class="mono-ui" style="font-size: 10px;">■</span>
+      <span class="mono-ui" style="background: #000000; color: #C6FF00; padding: 0 4px;">himma.sys</span>
     </div>
 
-    <!-- ОСНОВНОЙ РАБОЧИЙ СТОЛ -->
-    <div class="desktop-wrap">
-
-        <!-- 1. ВЕРХНЕЕ ОКНО-ТЕРМИНАЛ (shtab13.exe) -->
-        <section class="win-raised">
-            <div class="title-bar">
-                <div class="title-bar-text">
-                    <span>۞</span>
-                    <span>shtab13.exe — <span class="title-lime">чистилище.sys</span></span>
-                </div>
-                <div class="title-controls">
-                    <button class="win-ctrl-btn" title="Свернуть" onclick="showToast('۞ Окно закреплено в системе.')">_</button>
-                    <button class="win-ctrl-btn" title="Развернуть">□</button>
-                    <button class="win-ctrl-btn" title="Закрыть" onclick="showToast('13-й аркан не закрывается, он только обнуляет.')">×</button>
-                </div>
-            </div>
-
-            <div class="terminal-header-body">
-                <div class="emblem-group">
-                    <div class="arabic-emblem" id="emblemBtn" title="إغريغور — Эгрегор">إغريغور</div>
-                    <div class="sys-title-block">
-                        <div class="sys-name">shtab13.sys</div>
-                        <div class="sys-badge">۞ 13 АРКАН • ХАЛЯЛЬ-КАЙФ</div>
-                    </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
-                    <button class="win-btn theme-toggle-btn" id="themeToggleBtn" title="Переключить Солнце / Луна">🌙</button>
-                    <button class="win-btn bismillah-btn" id="bismillahBtn" title="Намерение (Ният)">بِسْمِ اللَّهِ</button>
-                </div>
-            </div>
-
-            <!-- Скрываемая строка намерения / бараката -->
-            <div id="blessingBar" class="blessing-bar">
-                <strong>☪ Ният (намерение):</strong> Вхожу в дело ради живого процесса, угара и бараката. Всё, что превращается в харам-кабалу и гнилую воду — сжигаю без сожаления.
-            </div>
-        </section>
-
-        <!-- 2. ОКНО-НАПОМИНАНИЕ (warning.sys) -->
-        <section class="win-raised" id="warningWindow">
-            <div class="title-bar">
-                <div class="title-bar-text">
-                    <span>⚠️</span>
-                    <span>warning.sys — <span class="title-lime">напоминание</span></span>
-                </div>
-                <div class="title-controls">
-                    <button class="win-ctrl-btn" id="toggleWarningBtn" title="Свернуть/Развернуть">_</button>
-                </div>
-            </div>
-            <div id="warningBody" class="warning-body">
-                <div class="warning-icon">!</div>
-                <div class="warning-text">
-                    <strong>۞ ПОМНИ:</strong> Делать что-то без угара, куража и романтизации — это для тебя <strong>харам-кабала</strong>. Береги состояние, выходи до пика, лишнее — в огонь.
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. ГЛАВНОЕ РАБОЧЕЕ ОКНО (ЛИСТОК / СТАТИСТИКА / ПЕПЕЛИЩЕ) -->
-        <main class="win-raised">
-            <div class="title-bar">
-                <div class="title-bar-text" id="mainWindowTitle">
-                    <span>📜</span>
-                    <span>listok13.exe — <span class="title-lime">листок_13_аркана</span></span>
-                </div>
-                <div class="title-controls">
-                    <button class="win-ctrl-btn">_</button>
-                    <button class="win-ctrl-btn">□</button>
-                    <button class="win-ctrl-btn">×</button>
-                </div>
-            </div>
-
-            <!-- Классическая строка меню -->
-            <div class="menu-bar">
-                <div class="menu-items">
-                    <span onclick="openResetModal()">Файл</span>
-                    <span onclick="switchView('sheet')">Правка</span>
-                    <span onclick="switchView('stats')">Вид</span>
-                    <span onclick="showToast('۞ Справка: Выходи до пика (⚡) для закрепления. Сжигай (🔥) лишнее.')">Справка</span>
-                </div>
-                <span class="mono" style="font-size: 10px; color: #0d6e4c; font-weight: bold;">☪ ONLINE</span>
-            </div>
-
-            <!-- Вкладки переключения экранов -->
-            <div class="win-tabs">
-                <button class="win-tab active" id="tab-sheet" onclick="switchView('sheet')">📜 Листок</button>
-                <button class="win-tab" id="tab-spheres" onclick="switchView('spheres')">🌐 Сферы</button>
-                <button class="win-tab" id="tab-stats" onclick="switchView('stats')">📊 Стата</button>
-                <button class="win-tab" id="tab-ash" onclick="switchView('ash')">🔥 13</button>
-            </div>
-
-            <!-- ==================== ЭКРАН 1: ЛИСТОК (listok13.exe) ==================== -->
-            <div id="view-sheet" class="window-content">
-                <form id="addTaskForm" class="form-box">
-                    <input
-                        type="text"
-                        id="taskTitleInput"
-                        class="win-input"
-                        placeholder="Что висит на листке?"
-                        autocomplete="off"
-                        required
-                    >
-                    <select id="taskSphereInput" class="win-input" aria-label="Сфера">
-                        <option value="blog">🔺 Блог (контент)</option>
-                        <option value="hutzpa">🌐 Хуцпа (контент)</option>
-                        <option value="reels">📷 Рилсы (подписчики)</option>
-                        <option value="personality">☪ Личность (решения, изменения)</option>
-                    </select>
-                    <div class="form-row">
-                        <input
-                            type="text"
-                            id="taskHintInput"
-                            class="win-input"
-                            placeholder="Как сделать по угару / ният?"
-                            autocomplete="off"
-                        >
-                        <button type="submit" class="win-btn win-btn-emerald" style="white-space: nowrap;">
-                            + В листок
-                        </button>
-                    </div>
-                </form>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #333;">
-                    <strong>Активные пункты:</strong>
-                    <span id="activeCountText" class="mono">0 шт.</span>
-                </div>
-
-                <div id="taskList"></div>
-
-                <div id="emptySheet" class="win-sunken hidden" style="padding: 20px 12px; text-align: center;">
-                    <div style="font-size: 22px; margin-bottom: 4px;">☪</div>
-                    <div style="font-weight: bold; font-size: 12px;">Листок чист. Гнилой воды нет.</div>
-                    <div style="font-size: 11px; color: #555; margin-top: 3px;">Выписывай сюда всё, что давит, и выжигай лишнее.</div>
-                </div>
-            </div>
-
-            <!-- ==================== ЭКРАН 2: СФЕРЫ / КОПИЛКА ПЛЮСОВ (sfery.exe) ==================== -->
-            <div id="view-spheres" class="window-content hidden">
-                <div class="ash-counter-banner" style="margin-bottom: 9px;">
-                    <span>۞ Копилка плюсов с закрытых дел:</span>
-                    <strong id="spheresTotalPluses" style="color: var(--acid-lime);">+0</strong>
-                </div>
-                <div id="spheresGrid" class="spheres-grid"></div>
-            </div>
-
-            <!-- ==================== ЭКРАН 3: СТАТИСТИКА (stats.exe) ==================== -->
-            <div id="view-stats" class="window-content hidden">
-                <div class="period-switch">
-                    <button class="win-btn period-btn active" id="btnPeriodWeek" onclick="setPeriod('week')">📅 Неделя (7 дн.)</button>
-                    <button class="win-btn period-btn" id="btnPeriodMonth" onclick="setPeriod('month')">🗓️ Месяц (30 дн.)</button>
-                </div>
-
-                <div class="verdict-terminal">
-                    <div class="verdict-title" id="verdictTitle">۞ АНАЛИЗ...</div>
-                    <div class="verdict-text" id="verdictText"></div>
-                </div>
-
-                <div class="xp-progress-block">
-                    <div class="xp-bar-label">
-                        <span style="color: #0d6e4c;">⚡ Вышел до пика (Закрепление)</span>
-                        <span class="mono" id="peakPctLabel">0%</span>
-                    </div>
-                    <div class="xp-bar-track">
-                        <div class="xp-bar-fill xp-fill-green" id="peakBarFill"></div>
-                    </div>
-                </div>
-
-                <div class="xp-progress-block">
-                    <div class="xp-bar-label">
-                        <span style="color: #991b1b;">💀 Передержал (Харам-кабала)</span>
-                        <span class="mono" id="overPctLabel">0%</span>
-                    </div>
-                    <div class="xp-bar-track">
-                        <div class="xp-bar-fill xp-fill-red" id="overBarFill"></div>
-                    </div>
-                </div>
-
-                <div class="xp-progress-block">
-                    <div class="xp-bar-label">
-                        <span style="color: #000080;">🔥 Обнулено в пепел (13 аркан)</span>
-                        <span class="mono" id="burnCountLabel">0 шт.</span>
-                    </div>
-                    <div class="xp-bar-track">
-                        <div class="xp-bar-fill xp-fill-blue" id="burnBarFill"></div>
-                    </div>
-                </div>
-
-                <!-- 3 счётчика -->
-                <div class="stat-grid">
-                    <div class="stat-box">
-                        <div class="stat-num" style="color: #0d6e4c;" id="numPeak">0</div>
-                        <div class="stat-lbl">⚡ До пика</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-num" style="color: #b91c1c;" id="numOver">0</div>
-                        <div class="stat-lbl">💀 Передержал</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-num" style="color: #000080;" id="numBurn">0</div>
-                        <div class="stat-lbl">🔥 В пепел</div>
-                    </div>
-                </div>
-
-                <div style="display: flex; justify-content: flex-end;">
-                    <button class="win-btn" onclick="openResetModal()">🗑️ Сбросить демо-данные</button>
-                </div>
-            </div>
-
-            <!-- ==================== ЭКРАН 3: ПЕПЕЛИЩЕ (ash_log.exe) ==================== -->
-            <div id="view-ash" class="window-content hidden">
-                <div class="ash-counter-banner">
-                    <span>🔥 Гнилой воды обнулено:</span>
-                    <strong id="ashTotalBadge" style="color: var(--acid-lime);">0 дел</strong>
-                </div>
-
-                <div class="win-sunken" id="ashList" style="max-height: 310px; overflow-y: auto;"></div>
-            </div>
-        </main>
-
+    <div class="w95-tray mono-ui">
+      <span>☪</span>
+      <span id="liveClock" style="font-weight: 700;">00:00</span>
     </div>
+  </footer>
 
-    <!-- ФИКСИРОВАННАЯ ПАНЕЛЬ ЗАДАЧ WINDOWS (TASKBAR) -->
-    <footer class="taskbar">
-        <div class="taskbar-left">
-            <button class="win-btn start-btn" id="startBtn" onclick="showToast('☪ Пуск: Выбирай живой процесс, остальное — в огонь.')">
-                <span class="retro-flag">
-                    <span class="rf-1"></span><span class="rf-2"></span>
-                    <span class="rf-3"></span><span class="rf-4"></span>
-                </span>
-                <span>Пуск</span>
-            </button>
-            <div class="taskbar-active-tab" onclick="switchView('sheet')">
-                <span>■</span>
-                <span>shtab13.sys</span>
+  <script>
+    const STORAGE_TASKS = 'himma_w95_tasks_v1';
+    const STORAGE_LOGS  = 'himma_w95_logs_v1';
+    const STORAGE_ARCH  = 'himma_w95_arch_v1';
+    const STORAGE_THEME = 'himma_w95_theme_v1';
+
+    let tasks = [];
+    let logs = [];
+    let archive = [];
+    let activeTab = 'sheet';
+    let activePeriod = 'week';
+    let pendingModalAction = null;
+
+    const SPHERES = [
+      {
+        id: 'blog',
+        name: 'Блог',
+        sub: 'контент',
+        svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <path d="M8 1h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-2H2V7h1V5h1V3h2V2h2V1z" fill="#111"/>
+          <path d="M8 3h8v1h2v1h1v2h1v10h-1v2h-1v1h-2v1H8v-1H6v-1H5v-2H4V7h1V5h1V4h2V3z" fill="#cbd5e1"/>
+          <rect x="9" y="5" width="6" height="1" fill="#111"/>
+          <rect x="8" y="6" width="1" height="2" fill="#111"/>
+          <rect x="15" y="6" width="1" height="2" fill="#111"/>
+          <rect x="9" y="8" width="6" height="1" fill="#111"/>
+          <rect x="11" y="6" width="2" height="2" fill="#0284c7"/>
+          <path d="M11 10h2v2h1v2h1v2h1v2h1v1H7v-1h1v-2h1v-2h1v-2h1v-2z" fill="#1e293b"/>
+          <rect x="11" y="13" width="2" height="1" fill="#93c5fd"/>
+        </svg>`
+      },
+      {
+        id: 'hutzpa',
+        name: 'Хуцпа',
+        sub: 'контент',
+        svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <path d="M8 2h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-2H2V8h1V6h1V4h2V3h2V2z" fill="#090d16"/>
+          <path d="M8 3h8v1h2v1h1v2h1v10h-1v2h-1v1h-2v1H8v-1H6v-1H5v-2H4V7h1V5h1V4h2V3z" fill="#0f291e"/>
+          <rect x="5" y="6" width="5" height="3" fill="#22c55e"/>
+          <rect x="7" y="9" width="5" height="5" fill="#16a34a"/>
+          <rect x="12" y="3" width="1" height="18" fill="#4ade80"/>
+          <rect x="15" y="4" width="1" height="16" fill="#4ade80"/>
+          <rect x="12" y="7" width="8" height="1" fill="#4ade80"/>
+          <rect x="12" y="12" width="8" height="1" fill="#4ade80"/>
+          <path d="M14 12h1v1h1v1h1v1h1v1h1v1h-2v2h-1v1h-1v-2h-1v-6z" fill="#ffffff"/>
+        </svg>`
+      },
+      {
+        id: 'reels',
+        name: 'Рилсы',
+        sub: 'подписчики',
+        svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="20" height="18" fill="#111827"/>
+          <rect x="4" y="5" width="16" height="14" fill="#d4d0c8"/>
+          <rect x="4" y="5" width="16" height="3" fill="#1e3a8a"/>
+          <rect x="16" y="6" width="2" height="1" fill="#f8fafc"/>
+          <rect x="8" y="9" width="8" height="8" fill="#111827"/>
+          <rect x="10" y="11" width="4" height="4" fill="#e2e8f0"/>
+          <rect x="11" y="12" width="2" height="2" fill="#0f172a"/>
+        </svg>`
+      },
+      {
+        id: 'personality',
+        name: 'Личность',
+        sub: 'решения, изменения',
+        svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="20" height="20" fill="#111827"/>
+          <rect x="4" y="4" width="16" height="16" fill="#0f291e"/>
+          <path d="M10 6h4v1h-2v1h-1v2h-1v4h1v2h1v1h2v1h-4v-1H8v-2H7V9h1V7h2V6z" fill="#e2e8f0"/>
+          <rect x="14" y="10" width="4" height="2" fill="#fbbf24"/>
+          <rect x="15" y="9" width="2" height="4" fill="#fbbf24"/>
+        </svg>`
+      }
+    ];
+
+    function getSphere(id) {
+      return SPHERES.find(s => s.id === id) || SPHERES[3];
+    }
+
+    function createDemoData() {
+      const now = Date.now();
+      const day = 86400000;
+      return {
+        tasks: [
+          {
+            id: 't-demo-1',
+            title: 'Иврит по речам Жириновского с транскрибацией',
+            note: 'Чистый угар и нулевое трение — заходит на кураже',
+            sphere: 'personality',
+            peakCount: 2,
+            overCount: 0,
+            createdAt: now - 2 * day
+          },
+          {
+            id: 't-demo-2',
+            title: 'Сухой инфобиз-лендинг по чужому ТЗ',
+            note: 'Душная кабала без искры — кандидат на сжигание по 13-му',
+            sphere: 'blog',
+            peakCount: 0,
+            overCount: 1,
+            createdAt: now - 1 * day
+          },
+          {
+            id: 't-demo-3',
+            title: 'Записать рилс в эстетике himma.sys',
+            note: 'Снять за 15 минут на пике драйва и сразу закрыть',
+            sphere: 'reels',
+            peakCount: 1,
+            overCount: 0,
+            createdAt: now - 12 * 3600000
+          }
+        ],
+        logs: [
+          { id: 'l-1', type: 'peak', sphere: 'personality', title: 'Иврит по речам Жириновского с транскрибацией', ts: now - 3 * day },
+          { id: 'l-2', type: 'peak', sphere: 'blog', title: 'Разбор 13-го аркана без воды', ts: now - 2 * day },
+          { id: 'l-3', type: 'over', sphere: 'blog', title: 'Сухой инфобиз-лендинг по чужому ТЗ', ts: now - 2 * day + 3600000 },
+          { id: 'l-4', type: 'peak', sphere: 'hutzpa', title: 'Пост-манифест в канал на острие', ts: now - 1 * day },
+          { id: 'l-5', type: 'peak', sphere: 'reels', title: 'Записать рилс в эстетике himma.sys', ts: now - 6 * 3600000 },
+          { id: 'l-6', type: 'burn', sphere: 'hutzpa', title: 'Пустой созвон с душнилами', ts: now - 4 * day }
+        ],
+        archive: [
+          {
+            id: 'a-1',
+            title: 'Пустой созвон с душнилами',
+            note: 'Выжжено без сожаления',
+            sphere: 'hutzpa',
+            burnedAt: now - 4 * day
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const rt = localStorage.getItem(STORAGE_TASKS);
+        const rl = localStorage.getItem(STORAGE_LOGS);
+        const ra = localStorage.getItem(STORAGE_ARCH);
+        if (rt !== null && rl !== null && ra !== null) {
+          tasks = JSON.parse(rt);
+          logs = JSON.parse(rl);
+          archive = JSON.parse(ra);
+          return;
+        }
+      } catch (e) {}
+      const demo = createDemoData();
+      tasks = demo.tasks;
+      logs = demo.logs;
+      archive = demo.archive;
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks));
+        localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
+        localStorage.setItem(STORAGE_ARCH, JSON.stringify(archive));
+      } catch (e) {}
+    }
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatDate(ts) {
+      const d = new Date(ts);
+      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'win-toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.remove(), 180);
+      }, 2400);
+    }
+
+    // ==================== FIRE & ASH BURN ANIMATION ====================
+    const canvas = document.getElementById('burnCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let burnRaf = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class FireParticle {
+      constructor(x, y, isEmber) {
+        this.x = x;
+        this.y = y;
+        this.isEmber = isEmber;
+        this.vx = (Math.random() - 0.5) * (isEmber ? 4.5 : 2.5);
+        this.vy = -Math.random() * (isEmber ? 5.5 : 3.2) - 1.2;
+        this.size = isEmber ? Math.random() * 3.5 + 1.5 : Math.random() * 9 + 4;
+        this.life = 1;
+        this.decay = isEmber ? Math.random() * 0.03 + 0.02 : Math.random() * 0.025 + 0.015;
+        this.color = isEmber
+          ? (Math.random() > 0.4 ? '#ffbe0b' : '#ff5400')
+          : (Math.random() > 0.5 ? '#dc2f02' : '#370617');
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= this.decay;
+        if (!this.isEmber) this.size *= 0.96;
+      }
+      draw(c) {
+        if (this.life <= 0) return;
+        c.save();
+        c.globalAlpha = Math.max(0, this.life);
+        c.fillStyle = this.color;
+        c.beginPath();
+        c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+    }
+
+    function burnLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw(ctx);
+        if (particles[i].life <= 0) particles.splice(i, 1);
+      }
+      burnRaf = particles.length > 0 ? requestAnimationFrame(burnLoop) : null;
+    }
+
+    function runBurn(cardEl, onComplete) {
+      const rect = cardEl.getBoundingClientRect();
+      const duration = 900;
+      const start = performance.now();
+
+      const edge = document.createElement('div');
+      edge.style.cssText = `
+        position: absolute; top: 0; bottom: 0; left: 0; width: 18px;
+        background: linear-gradient(90deg, rgba(15,10,10,0.9), rgba(255,100,0,0.95), rgba(255,220,90,0.95), transparent);
+        z-index: 20; pointer-events: none;
+      `;
+      cardEl.appendChild(edge);
+
+      if (!burnRaf) burnRaf = requestAnimationFrame(burnLoop);
+
+      function step(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const pct = p * 100;
+        cardEl.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        edge.style.left = `calc(${pct}% - 9px)`;
+
+        const bx = rect.left + rect.width * p;
+        for (let i = 0; i < 8; i++) {
+          particles.push(new FireParticle(bx, rect.top + Math.random() * rect.height, Math.random() > 0.45));
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          cardEl.style.maxHeight = cardEl.offsetHeight + 'px';
+          requestAnimationFrame(() => {
+            cardEl.style.maxHeight = '0px';
+            cardEl.style.marginBottom = '0px';
+            cardEl.style.paddingTop = '0px';
+            cardEl.style.paddingBottom = '0px';
+            cardEl.style.opacity = '0';
+            cardEl.style.borderWidth = '0px';
+          });
+          setTimeout(onComplete, 280);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderSheet() {
+      const list = document.getElementById('taskList');
+      const empty = document.getElementById('emptySheet');
+      document.getElementById('activeCountLabel').textContent = `${tasks.length} шт.`;
+
+      if (tasks.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.innerHTML = tasks.map(t => {
+        const sp = getSphere(t.sphere);
+        return `
+          <article id="card-${t.id}" class="task-card">
+            <div class="task-head">
+              <div class="task-title">${esc(t.title)}</div>
+              <div class="task-badges">
+                <span class="w95-badge">${esc(sp.name)}</span>
+                ${t.peakCount > 0 ? `<span class="w95-badge w95-badge-ok">+${t.peakCount}</span>` : ''}
+                ${t.overCount > 0 ? `<span class="w95-badge w95-badge-warn">!${t.overCount}</span>` : ''}
+              </div>
             </div>
-        </div>
-        <div class="systray">
-            <span style="color: #0d6e4c;">☪</span>
-            <span id="liveClock">00:00</span>
-        </div>
-    </footer>
+            ${t.note ? `<div class="task-note">${esc(t.note)}</div>` : '<div style="height:6px;"></div>'}
+            <div class="task-actions">
+              <button type="button" class="w95-btn-primary" onclick="logPeak('${t.id}')">⚡ До пика</button>
+              <button type="button" class="w95-btn" onclick="logOver('${t.id}')">Передержал</button>
+              <button type="button" class="w95-btn w95-btn-burn" onclick="burnTask('${t.id}')">🔥 13</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
 
-    <script>
-        /**
-         * shtab13.sys — Чистилище (Win98/XP + Islamic Vibe)
-         * Хранение в localStorage, Canvas-огонь с искрами и пеплом, аналитика закрепления.
-         */
+    function renderSpheres() {
+      const grid = document.getElementById('spheresGrid');
+      const peakLogs = logs.filter(l => l.type === 'peak');
+      document.getElementById('totalSpheresPlus').textContent = `+${peakLogs.length}`;
 
-        const KEY_TASKS = 'shtab13_xp_tasks_v1';
-        const KEY_LOGS  = 'shtab13_xp_logs_v1';
-        const KEY_THEME = 'shtab13_xp_theme_v1';
+      grid.innerHTML = SPHERES.map(sp => {
+        const items = peakLogs.filter(l => (l.sphere || 'personality') === sp.id);
+        const rows = items.length > 0
+          ? items.map(it => `
+            <div class="sphere-row">
+              <span><strong>[+]</strong> ${esc(it.title)}</span>
+              <span style="font-size:10px; color:#606060; flex-shrink:0;">${formatDate(it.ts)}</span>
+            </div>
+          `).join('')
+          : `<div class="sphere-empty">Пока пусто. Отмечай «До пика» в Листке — плюсы появятся здесь.</div>`;
 
-        let tasks = [];
-        let logs = [];
-        let currentView = 'sheet';   // 'sheet' | 'spheres' | 'stats' | 'ash'
-        let currentPeriod = 'week';  // 'week' | 'month'
-
-        // Пиксельные ретро-иконки Windows 98/XP для 4 сфер (без бирюзового фона и без base64)
-        const SPHERES = [
-            {
-                id: 'blog',
-                name: 'Блог',
-                sub: 'контент',
-                short: '🔺 Блог',
-                svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M8 1h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-2H2V7h1V5h1V3h2V2h2V1z" fill="#000"/>
-                    <path d="M8 2h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H8v-1H6v-1H5v-1H4v-2H3V7h1V5h1V4h1V3h2V2z" fill="#c0c0c0"/>
-                    <path d="M8 2h8v1H8V2zM5 4h2v1H5V4zM3 7h1v6H3V7z" fill="#fff"/>
-                    <path d="M8 20h8v1H8v-1zM19 10h1v7h-1v-7z" fill="#606060"/>
-                    <!-- Пиксельный глаз сверху -->
-                    <rect x="9" y="4" width="6" height="1" fill="#000"/>
-                    <rect x="8" y="5" width="8" height="3" fill="#fff"/>
-                    <rect x="7" y="6" width="1" height="1" fill="#000"/>
-                    <rect x="16" y="6" width="1" height="1" fill="#000"/>
-                    <rect x="9" y="8" width="6" height="1" fill="#000"/>
-                    <rect x="10" y="5" width="4" height="3" fill="#00a8ff"/>
-                    <rect x="11" y="6" width="2" height="1" fill="#000"/>
-                    <!-- Пирамида с человечками -->
-                    <path d="M11 10h2v1h1v2h1v2h1v2h1v2H7v-2h1v-2h1v-2h1v-2h1v-1z" fill="#000"/>
-                    <path d="M11 11h2v2h1v2h1v2h1v1H8v-1h1v-2h1v-2h1v-2z" fill="#808080"/>
-                    <rect x="11" y="11" width="2" height="2" fill="#1e3a8a"/>
-                    <rect x="10" y="13" width="1" height="2" fill="#1d4ed8"/>
-                    <rect x="13" y="13" width="1" height="2" fill="#1d4ed8"/>
-                    <rect x="9" y="15" width="1" height="2" fill="#1e3a8a"/>
-                    <rect x="11" y="15" width="2" height="2" fill="#ffffff"/>
-                    <rect x="14" y="15" width="1" height="2" fill="#1e3a8a"/>
-                    <rect x="8" y="17" width="2" height="1" fill="#1e1b4b"/>
-                    <rect x="11" y="17" width="2" height="1" fill="#1e3a8a"/>
-                    <rect x="14" y="17" width="2" height="1" fill="#1e1b4b"/>
-                </svg>`
-            },
-            {
-                id: 'hutzpa',
-                name: 'Хуцпа',
-                sub: 'контент',
-                short: '🌐 Хуцпа',
-                svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M8 2h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-2H2V8h1V6h1V4h2V3h2V2z" fill="#000"/>
-                    <!-- Левая половина: Земля -->
-                    <path d="M8 3h4v18H8v-1H6v-1H4v-2H3V7h1V5h2V4h2V3z" fill="#0022cc"/>
-                    <rect x="5" y="5" width="4" height="3" fill="#ffffff"/>
-                    <rect x="4" y="8" width="3" height="2" fill="#00aaaa"/>
-                    <rect x="7" y="8" width="5" height="6" fill="#009900"/>
-                    <rect x="5" y="12" width="4" height="4" fill="#00aa00"/>
-                    <rect x="8" y="16" width="3" height="3" fill="#008800"/>
-                    <rect x="4" y="14" width="2" height="2" fill="#ffffff"/>
-                    <!-- Правая половина: зелёная матричная сетка -->
-                    <path d="M12 3h4v1h2v1h2v2h1v10h-1v2h-2v1h-2v1h-4V3z" fill="#032603"/>
-                    <rect x="12" y="3" width="1" height="18" fill="#00ff00"/>
-                    <rect x="15" y="4" width="1" height="16" fill="#00aa00"/>
-                    <rect x="18" y="6" width="1" height="12" fill="#008800"/>
-                    <rect x="12" y="6" width="7" height="1" fill="#00cc00"/>
-                    <rect x="12" y="10" width="9" height="1" fill="#00ff00"/>
-                    <rect x="12" y="14" width="9" height="1" fill="#00cc00"/>
-                    <rect x="12" y="18" width="6" height="1" fill="#008800"/>
-                    <!-- Белый пиксельный курсор -->
-                    <path d="M15 13h1v1h1v1h1v1h1v1h1v1h-2v2h-1v1h-1v-2h-1v-6z" fill="#000"/>
-                    <path d="M16 14h1v1h1v1h1v1h-2v2h-1v-5z" fill="#ffffff"/>
-                </svg>`
-            },
-            {
-                id: 'reels',
-                name: 'Рилсы',
-                sub: 'подписчики',
-                short: '📷 Рилсы',
-                svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Внешняя 3D-рамка Win98 -->
-                    <rect x="2" y="2" width="20" height="20" fill="#c0c0c0"/>
-                    <rect x="2" y="2" width="20" height="1" fill="#ffffff"/>
-                    <rect x="2" y="2" width="1" height="20" fill="#ffffff"/>
-                    <rect x="21" y="2" width="1" height="20" fill="#404040"/>
-                    <rect x="2" y="21" width="20" height="1" fill="#404040"/>
-                    <!-- Пиксельный корпус камеры-инсты -->
-                    <rect x="4" y="4" width="16" height="16" fill="#000"/>
-                    <rect x="5" y="5" width="14" height="3" fill="#7c3aed"/>
-                    <rect x="5" y="8" width="14" height="4" fill="#db2777"/>
-                    <rect x="5" y="12" width="14" height="4" fill="#f97316"/>
-                    <rect x="5" y="16" width="14" height="3" fill="#facc15"/>
-                    <!-- Вспышка -->
-                    <rect x="16" y="6" width="2" height="2" fill="#ffffff"/>
-                    <!-- Объектив WinXP -->
-                    <rect x="8" y="8" width="8" height="8" fill="#000"/>
-                    <rect x="9" y="9" width="6" height="6" fill="#c0c0c0"/>
-                    <rect x="10" y="10" width="4" height="4" fill="#000080"/>
-                    <rect x="10" y="10" width="2" height="1" fill="#38bdf8"/>
-                    <rect x="13" y="13" width="1" height="1" fill="#c8ff00"/>
-                </svg>`
-            },
-            {
-                id: 'personality',
-                name: 'Личность',
-                sub: 'решения, изменения',
-                short: '☪ Личность',
-                svg: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="2" width="20" height="20" fill="#06281d"/>
-                    <rect x="2" y="2" width="20" height="1" fill="#34d399"/>
-                    <rect x="2" y="2" width="1" height="20" fill="#34d399"/>
-                    <rect x="21" y="2" width="1" height="20" fill="#000"/>
-                    <rect x="2" y="21" width="20" height="1" fill="#000"/>
-                    <!-- Полумесяц + искра 13 аркана -->
-                    <path d="M11 5h4v1h-2v1h-1v2h-1v6h1v2h1v1h2v1h-4v-1H9v-1H8v-2H7V9h1V7h1V6h2V5z" fill="#d4af37"/>
-                    <rect x="15" y="9" width="2" height="2" fill="#c8ff00"/>
-                    <rect x="16" y="8" width="1" height="4" fill="#c8ff00"/>
-                    <rect x="14" y="10" width="4" height="1" fill="#c8ff00"/>
-                </svg>`
-            }
-        ];
-
-        function getSphere(id) {
-            return SPHERES.find(s => s.id === id) || SPHERES[3];
-        }
-
-        // ==================== ДЕМО-ДАННЫЕ И ХРАНИЛИЩЕ ====================
-        function getDemoData() {
-            const now = Date.now();
-            const day = 24 * 60 * 60 * 1000;
-            return {
-                tasks: [
-                    {
-                        id: 'demo-1',
-                        title: 'Иврит по речам Жириновского с транскрибацией',
-                        hint: 'Угар, стёб и нулевое трение — чистый кураж',
-                        sphere: 'personality',
-                        peakCount: 3,
-                        overdoneCount: 0,
-                        createdAt: now - 3 * day
-                    },
-                    {
-                        id: 'demo-2',
-                        title: 'Левый сухой инфобиз без души',
-                        hint: 'Тухляк и кабала — кандидат на сжигание',
-                        sphere: 'blog',
-                        peakCount: 0,
-                        overdoneCount: 1,
-                        createdAt: now - 2 * day
-                    },
-                    {
-                        id: 'demo-3',
-                        title: 'Раскрутка движа на острие лезвия',
-                        hint: '90% мистики и сектоведения, 10% кассы',
-                        sphere: 'hutzpa',
-                        peakCount: 2,
-                        overdoneCount: 0,
-                        createdAt: now - 1 * day
-                    }
-                ],
-                logs: [
-                    { id: 'lg-1', type: 'peak', sphere: 'personality', title: 'Иврит по речам Жириновского с транскрибацией', ts: now - 4 * day },
-                    { id: 'lg-2', type: 'burn', sphere: 'personality', title: 'Жёсткий план «бегать в 6:00 по будильнику»', ts: now - 3 * day },
-                    { id: 'lg-3', type: 'peak', sphere: 'blog', title: 'Пост-разбор про 13-й аркан без воды', ts: now - 2 * day },
-                    { id: 'lg-4', type: 'overdone', sphere: 'blog', title: 'Левый сухой инфобиз без души', ts: now - 2 * day + 7200000 },
-                    { id: 'lg-5', type: 'peak', sphere: 'hutzpa', title: 'Раскрутка движа на острие лезвия', ts: now - 1 * day },
-                    { id: 'lg-6', type: 'peak', sphere: 'reels', title: 'Рилс с жёстким хуком в стиле WinXP', ts: now - 12 * 3600000 },
-                    { id: 'lg-7', type: 'burn', sphere: 'hutzpa', title: 'Пустой созвон с душнилами', ts: now - 10 * day }
-                ]
-            };
-        }
-
-        function loadState() {
-            try {
-                const rawTasks = localStorage.getItem(KEY_TASKS);
-                const rawLogs = localStorage.getItem(KEY_LOGS);
-                if (rawTasks !== null && rawLogs !== null) {
-                    tasks = JSON.parse(rawTasks);
-                    logs = JSON.parse(rawLogs);
-                } else {
-                    const demo = getDemoData();
-                    tasks = demo.tasks;
-                    logs = demo.logs;
-                    saveState();
-                }
-            } catch (e) {
-                console.error('Ошибка localStorage:', e);
-                const demo = getDemoData();
-                tasks = demo.tasks;
-                logs = demo.logs;
-            }
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(KEY_TASKS, JSON.stringify(tasks));
-                localStorage.setItem(KEY_LOGS, JSON.stringify(logs));
-            } catch (e) {
-                console.error('Ошибка сохранения:', e);
-            }
-        }
-
-        // ==================== УВЕДОМЛЕНИЯ (RETRO TOAST) ====================
-        function showToast(msg) {
-            const wrap = document.getElementById('toastWrap');
-            const el = document.createElement('div');
-            el.className = 'win-toast';
-            el.textContent = msg;
-            wrap.appendChild(el);
-            requestAnimationFrame(() => el.classList.add('show'));
-            setTimeout(() => {
-                el.classList.remove('show');
-                setTimeout(() => el.remove(), 220);
-            }, 2400);
-        }
-
-        // ==================== CANVAS ОГНЯ, ИСКР И ПЕПЛА ====================
-        const canvas = document.getElementById('fireCanvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        let fireRaf = null;
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        class BurnParticle {
-            constructor(x, y, kind) {
-                this.x = x;
-                this.y = y;
-                this.kind = kind; // 'flame' | 'ember' | 'emeraldEmber' | 'ash'
-                if (kind === 'flame') {
-                    this.vx = (Math.random() - 0.5) * 1.8;
-                    this.vy = -Math.random() * 3.8 - 1.2;
-                    this.size = Math.random() * 14 + 6;
-                    this.life = 1;
-                    this.decay = Math.random() * 0.038 + 0.022;
-                } else if (kind === 'ember' || kind === 'emeraldEmber') {
-                    this.vx = (Math.random() - 0.5) * 3.8;
-                    this.vy = -Math.random() * 5.0 - 1.5;
-                    this.size = Math.random() * 3 + 1.5;
-                    this.life = 1;
-                    this.decay = Math.random() * 0.018 + 0.01;
-                } else {
-                    this.vx = (Math.random() - 0.5) * 2.2;
-                    this.vy = -Math.random() * 2.0 - 0.5;
-                    this.size = Math.random() * 7 + 3;
-                    this.life = 0.85;
-                    this.decay = Math.random() * 0.014 + 0.008;
-                }
-            }
-
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-                if (this.kind === 'ember' || this.kind === 'emeraldEmber') {
-                    this.vx += (Math.random() - 0.5) * 0.3;
-                }
-                this.life -= this.decay;
-                if (this.kind === 'flame') this.size *= 0.96;
-            }
-
-            draw(c) {
-                if (this.life <= 0) return;
-                c.save();
-                c.globalAlpha = Math.max(0, this.life);
-                if (this.kind === 'flame') {
-                    const g = c.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
-                    g.addColorStop(0, '#fffbeb');
-                    g.addColorStop(0.35, '#ff9900');
-                    g.addColorStop(0.75, '#ff3300');
-                    g.addColorStop(1, 'rgba(180,0,0,0)');
-                    c.fillStyle = g;
-                    c.beginPath();
-                    c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                    c.fill();
-                } else if (this.kind === 'ember') {
-                    c.fillStyle = this.life > 0.5 ? '#fde047' : '#ff4500';
-                    c.shadowBlur = 8;
-                    c.shadowColor = '#ff4500';
-                    c.beginPath();
-                    c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                    c.fill();
-                } else if (this.kind === 'emeraldEmber') {
-                    c.fillStyle = '#34d399';
-                    c.shadowBlur = 8;
-                    c.shadowColor = '#0d6e4c';
-                    c.beginPath();
-                    c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                    c.fill();
-                } else {
-                    c.fillStyle = '#1f2937';
-                    c.beginPath();
-                    c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                    c.fill();
-                }
-                c.restore();
-            }
-        }
-
-        function fireLoop() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = particles.length - 1; i >= 0; i--) {
-                particles[i].update();
-                particles[i].draw(ctx);
-                if (particles[i].life <= 0) particles.splice(i, 1);
-            }
-            if (particles.length > 0) {
-                fireRaf = requestAnimationFrame(fireLoop);
-            } else {
-                fireRaf = null;
-            }
-        }
-
-        function burnCardAnimation(cardEl, doneCallback) {
-            cardEl.classList.add('burning-card');
-            const rect = cardEl.getBoundingClientRect();
-            const duration = 1050; // ~1.05 сек
-            const start = performance.now();
-
-            // Светящаяся кромка обугливания
-            const edge = document.createElement('div');
-            edge.style.cssText = `
-                position: absolute; top: 0; bottom: 0; left: 0; width: 22px;
-                background: linear-gradient(90deg, #000000 0%, #7c2d12 35%, #ff4500 70%, #fde047 92%, transparent 100%);
-                box-shadow: 0 0 22px 6px rgba(255, 69, 0, 0.9);
-                z-index: 20; pointer-events: none;
-            `;
-            cardEl.appendChild(edge);
-
-            if (!fireRaf) fireRaf = requestAnimationFrame(fireLoop);
-
-            function frame(now) {
-                const p = Math.min(1, (now - start) / duration);
-                const pct = p * 100;
-                cardEl.style.clipPath = `inset(0 0 0 ${pct}%)`;
-                cardEl.style.filter = `brightness(${1 - p * 0.45}) contrast(${1 + p * 0.35})`;
-                edge.style.left = `calc(${pct}% - 10px)`;
-
-                const burnX = rect.left + rect.width * p;
-                for (let i = 0; i < 8; i++) {
-                    const py = rect.top + Math.random() * rect.height;
-                    particles.push(new BurnParticle(burnX + (Math.random() - 0.5) * 10, py, 'flame'));
-                    if (Math.random() > 0.35) {
-                        particles.push(new BurnParticle(burnX, py, Math.random() > 0.8 ? 'emeraldEmber' : 'ember'));
-                    }
-                    if (Math.random() > 0.5) {
-                        particles.push(new BurnParticle(burnX - 10, py, 'ash'));
-                    }
-                }
-
-                if (p < 1) {
-                    requestAnimationFrame(frame);
-                } else {
-                    cardEl.style.maxHeight = cardEl.offsetHeight + 'px';
-                    requestAnimationFrame(() => {
-                        cardEl.style.maxHeight = '0px';
-                        cardEl.style.marginBottom = '0px';
-                        cardEl.style.paddingTop = '0px';
-                        cardEl.style.paddingBottom = '0px';
-                        cardEl.style.opacity = '0';
-                        cardEl.style.borderWidth = '0px';
-                    });
-                    setTimeout(doneCallback, 320);
-                }
-            }
-            requestAnimationFrame(frame);
-        }
-
-        // ==================== РЕНДЕР ЛИСТКА ====================
-        function esc(s) {
-            return s.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-        }
-
-        function renderSheet() {
-            const list = document.getElementById('taskList');
-            const empty = document.getElementById('emptySheet');
-            document.getElementById('activeCountText').textContent = `${tasks.length} шт.`;
-
-            if (tasks.length === 0) {
-                list.innerHTML = '';
-                empty.classList.remove('hidden');
-                return;
-            }
-            empty.classList.add('hidden');
-            list.innerHTML = tasks.map(t => {
-                const sp = getSphere(t.sphere);
-                return `
-                <article id="card-${t.id}" class="task-card">
-                    <div class="task-card-header">
-                        <div class="task-title">${esc(t.title)}</div>
-                        <div class="task-counters">
-                            <span class="mini-tag mini-tag-sphere">${sp.short}</span>
-                            ${t.peakCount > 0 ? `<span class="mini-tag mini-tag-peak">⚡${t.peakCount}</span>` : ''}
-                            ${t.overdoneCount > 0 ? `<span class="mini-tag mini-tag-over">💀${t.overdoneCount}</span>` : ''}
-                        </div>
-                    </div>
-                    ${t.hint ? `<div class="task-hint">${esc(t.hint)}</div>` : '<div style="height:6px;"></div>'}
-                    <div class="task-actions">
-                        <button class="win-btn win-btn-fire" onclick="burnTask('${t.id}')">🔥 СЖЕЧЬ</button>
-                        <button class="win-btn win-btn-emerald" onclick="markPeak('${t.id}')">⚡ До пика</button>
-                        <button class="win-btn win-btn-overdone" onclick="markOverdone('${t.id}')">💀 Передержал</button>
-                    </div>
-                </article>
-            `;
-            }).join('');
-        }
-
-        // ==================== ДЕЙСТВИЯ С КАРТОЧКАМИ ====================
-        window.burnTask = function(id) {
-            const t = tasks.find(x => x.id === id);
-            if (!t) return;
-            const cardEl = document.getElementById(`card-${id}`);
-
-            logs.unshift({
-                id: 'lg-' + Date.now(),
-                type: 'burn',
-                sphere: t.sphere || 'personality',
-                title: t.title,
-                ts: Date.now()
-            });
-
-            if (cardEl) {
-                burnCardAnimation(cardEl, () => {
-                    tasks = tasks.filter(x => x.id !== id);
-                    saveState();
-                    renderSheet();
-                });
-            } else {
-                tasks = tasks.filter(x => x.id !== id);
-                saveState();
-                renderSheet();
-            }
-            showToast(`🔥 13-й аркан: «${t.title}» сожжено в пепел.`);
-        };
-
-        window.markPeak = function(id) {
-            const t = tasks.find(x => x.id === id);
-            if (!t) return;
-            t.peakCount = (t.peakCount || 0) + 1;
-            const sp = getSphere(t.sphere);
-            logs.unshift({ id: 'lg-' + Date.now(), type: 'peak', sphere: sp.id, title: t.title, ts: Date.now() });
-            saveState();
-            renderSheet();
-
-            const cardEl = document.getElementById(`card-${id}`);
-            if (cardEl) {
-                cardEl.classList.remove('flash-peak');
-                void cardEl.offsetWidth;
-                cardEl.classList.add('flash-peak');
-            }
-            showToast(`⚡ Плюс улетел в «${sp.name}» (+1 закрепление).`);
-        };
-
-        window.markOverdone = function(id) {
-            const t = tasks.find(x => x.id === id);
-            if (!t) return;
-            t.overdoneCount = (t.overdoneCount || 0) + 1;
-            logs.unshift({ id: 'lg-' + Date.now(), type: 'overdone', sphere: t.sphere || 'personality', title: t.title, ts: Date.now() });
-            saveState();
-            renderSheet();
-
-            const cardEl = document.getElementById(`card-${id}`);
-            if (cardEl) {
-                cardEl.classList.remove('flash-over');
-                void cardEl.offsetWidth;
-                cardEl.classList.add('flash-over');
-            }
-            showToast('💀 Передержал! Не трави мозг усталостью.');
-        };
-
-        document.getElementById('addTaskForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const titleEl = document.getElementById('taskTitleInput');
-            const hintEl = document.getElementById('taskHintInput');
-            const sphereEl = document.getElementById('taskSphereInput');
-            const title = titleEl.value.trim();
-            const hint = hintEl.value.trim();
-            const sphere = sphereEl ? sphereEl.value : 'personality';
-            if (!title) return;
-
-            tasks.unshift({
-                id: 't-' + Date.now(),
-                title,
-                hint,
-                sphere,
-                peakCount: 0,
-                overdoneCount: 0,
-                createdAt: Date.now()
-            });
-            titleEl.value = '';
-            hintEl.value = '';
-            saveState();
-            renderSheet();
-        });
-
-        // ==================== РЕНДЕР СФЕР (КОПИЛКА ПЛЮСОВ) ====================
-        function renderSpheres() {
-            const grid = document.getElementById('spheresGrid');
-            const plusLogs = logs.filter(l => l.type === 'peak');
-            document.getElementById('spheresTotalPluses').textContent = `+${plusLogs.length}`;
-
-            grid.innerHTML = SPHERES.map(sp => {
-                const items = plusLogs.filter(l => (l.sphere || 'personality') === sp.id);
-                const rowsHtml = items.length > 0
-                    ? items.map(item => `
-                        <div class="sphere-plus-row">
-                            <span><span class="sphere-plus-mark">+</span>${esc(item.title)}</span>
-                            <span class="ash-time">${formatDate(item.ts)}</span>
-                        </div>
-                    `).join('')
-                    : `<div class="sphere-empty">Пока пусто. Закрой дело «⚡ До пика» в ветке «${sp.name}» — плюсы потекут сюда.</div>`;
-
-                return `
-                    <section class="sphere-win">
-                        <div class="sphere-head">
-                            <div class="sphere-head-left">
-                                <div class="sphere-icon-box">${sp.svg}</div>
-                                <div>
-                                    <div class="sphere-name">${sp.name}</div>
-                                    <div class="sphere-sub">${sp.sub}</div>
-                                </div>
-                            </div>
-                            <div class="sphere-score-badge">+${items.length}</div>
-                        </div>
-                        <div class="sphere-body">
-                            ${rowsHtml}
-                        </div>
-                    </section>
-                `;
-            }).join('');
-        }
-
-        // ==================== РЕНДЕР СТАТИСТИКИ ====================
-        function renderStats() {
-            const now = Date.now();
-            const limitMs = currentPeriod === 'week' ? 7 * 86400000 : 30 * 86400000;
-            const filtered = logs.filter(l => (now - l.ts) <= limitMs);
-
-            const peak = filtered.filter(l => l.type === 'peak').length;
-            const over = filtered.filter(l => l.type === 'overdone').length;
-            const burn = filtered.filter(l => l.type === 'burn').length;
-            const totalWork = peak + over;
-
-            const peakPct = totalWork === 0 ? 0 : Math.round((peak / totalWork) * 100);
-            const overPct = totalWork === 0 ? 0 : 100 - peakPct;
-            const burnBarPct = Math.min(100, burn * 15);
-
-            document.getElementById('numPeak').textContent = peak;
-            document.getElementById('numOver').textContent = over;
-            document.getElementById('numBurn').textContent = burn;
-
-            document.getElementById('peakPctLabel').textContent = `${peakPct}% (${peak})`;
-            document.getElementById('overPctLabel').textContent = `${overPct}% (${over})`;
-            document.getElementById('burnCountLabel').textContent = `${burn} шт.`;
-
-            document.getElementById('peakBarFill').style.width = `${peakPct}%`;
-            document.getElementById('overBarFill').style.width = `${overPct}%`;
-            document.getElementById('burnBarFill').style.width = `${burnBarPct}%`;
-
-            const vTitle = document.getElementById('verdictTitle');
-            const vText = document.getElementById('verdictText');
-
-            if (totalWork === 0 && burn === 0) {
-                vTitle.textContent = '۞ ТИШИНА В СИСТЕМЕ';
-                vTitle.style.color = '#d4d4d8';
-                vText.textContent = 'За выбранный период отметок нет. Зайди в «Листок» и начни фиксировать выходы до пика или сжигание лишнего.';
-            } else if (totalWork === 0 && burn > 0) {
-                vTitle.textContent = '🔥 ЧИСТКА ПО 13-МУ АРКАНУ';
-                vTitle.style.color = '#fb923c';
-                vText.textContent = `Ты обнулил ${burn} лишних дел и слил гнилую воду. Теперь берись за то, от чего реально прёт, и выходи до пика.`;
-            } else if (peakPct >= 70) {
-                vTitle.textContent = '☪ БАРАКАТ И ЧИСТЫЙ ДОФАМИН: ВЫХОДИШЬ НА ПИКЕ';
-                vTitle.style.color = '#c8ff00';
-                vText.textContent = `${peakPct}% заходов закрыто до усталости. Ты бережёшь кураж и качаешь железобетонное позитивное закрепление.`;
-            } else if (peakPct >= 50) {
-                vTitle.textContent = '⚖️ НА ГРАНИ — СЛЕДИ ЗА ТОРМОЗАМИ';
-                vTitle.style.color = '#fde047';
-                vText.textContent = `Позитива больше (${peakPct}%), но ты уже ${over} раз(а) передержал. Как только пропал угар — сразу стопай.`;
-            } else {
-                vTitle.textContent = '⚠️ ТРЕВОГА: ПЕРЕДЕРЖИВАЕШЬ И ТРАВИШЬ КАЙФ';
-                vTitle.style.color = '#f87171';
-                vText.textContent = `${overPct}% заходов ушли в харам-кабалу и усталость. Срочно упрощай вход или сжигай лишние дела в пепел.`;
-            }
-        }
-
-        // ==================== РЕНДЕР ПЕПЕЛИЩА ====================
-        function renderAsh() {
-            const burned = logs.filter(l => l.type === 'burn');
-            document.getElementById('ashTotalBadge').textContent = `${burned.length} дел`;
-            const list = document.getElementById('ashList');
-
-            if (burned.length === 0) {
-                list.innerHTML = `<div style="padding: 18px; text-align: center; font-size: 12px; color: #666;">Пепелище пусто. Пока ничего не сожжено.</div>`;
-                return;
-            }
-
-            list.innerHTML = burned.map(b => `
-                <div class="ash-row">
-                    <span>🔥 ${esc(b.title)}</span>
-                    <span class="ash-time">${formatDate(b.ts)}</span>
+        return `
+          <section class="sphere-panel">
+            <div class="sphere-header">
+              <div class="sphere-header-left">
+                <div class="sphere-icon">${sp.svg}</div>
+                <div>
+                  <div style="font-size:12px; font-weight:700;">${sp.name}</div>
+                  <div style="font-size:10px; color:#DFDFDF;">(${sp.sub})</div>
                 </div>
-            `).join('');
-        }
+              </div>
+              <div class="sphere-count">+${items.length}</div>
+            </div>
+            <div class="sphere-list">${rows}</div>
+          </section>
+        `;
+      }).join('');
+    }
 
-        // ==================== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК И ПЕРИОДОВ ====================
-        window.switchView = function(view) {
-            currentView = view;
-            ['sheet', 'spheres', 'stats', 'ash'].forEach(v => {
-                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
-                document.getElementById(`tab-${v}`).classList.toggle('active', v === view);
-            });
+    function renderStats() {
+      const now = Date.now();
+      const windowMs = activePeriod === 'week' ? 7 * 86400000 : 30 * 86400000;
+      const filtered = logs.filter(l => (now - l.ts) <= windowMs);
 
-            const titleEl = document.getElementById('mainWindowTitle');
-            if (view === 'sheet') {
-                titleEl.innerHTML = '<span>📜</span><span>listok13.exe — <span class="title-lime">листок_13_аркана</span></span>';
-                renderSheet();
-            } else if (view === 'spheres') {
-                titleEl.innerHTML = '<span>🌐</span><span>sfery.exe — <span class="title-lime">копилка_плюсов</span></span>';
-                renderSpheres();
-            } else if (view === 'stats') {
-                titleEl.innerHTML = '<span>📊</span><span>stats.exe — <span class="title-lime">закрепление</span></span>';
-                renderStats();
-            } else {
-                titleEl.innerHTML = '<span>🔥</span><span>13.exe — <span class="title-lime">13_аркан</span></span>';
-                renderAsh();
-            }
-        };
+      const peak = filtered.filter(l => l.type === 'peak').length;
+      const over = filtered.filter(l => l.type === 'over').length;
+      const burn = filtered.filter(l => l.type === 'burn').length;
+      const total = peak + over;
 
-        window.setPeriod = function(period) {
-            currentPeriod = period;
-            document.getElementById('btnPeriodWeek').classList.toggle('active', period === 'week');
-            document.getElementById('btnPeriodMonth').classList.toggle('active', period === 'month');
-            renderStats();
-        };
+      const peakPct = total === 0 ? 0 : Math.round((peak / total) * 100);
+      const overPct = total === 0 ? 0 : 100 - peakPct;
 
-        // ==================== ИНТЕРАКТИВНЫЕ МЕЛОЧИ ====================
-        document.getElementById('bismillahBtn').addEventListener('click', () => {
-            document.getElementById('blessingBar').classList.toggle('open');
-        });
+      document.getElementById('statPeakVal').textContent = peak;
+      document.getElementById('statOverVal').textContent = over;
+      document.getElementById('statBurnVal').textContent = burn;
+      document.getElementById('peakPctText').textContent = `${peakPct}% (${peak})`;
+      document.getElementById('overPctText').textContent = `${overPct}% (${over})`;
+      document.getElementById('peakBar').style.width = `${peakPct}%`;
+      document.getElementById('overBar').style.width = `${overPct}%`;
 
-        document.getElementById('emblemBtn').addEventListener('click', () => {
-            showToast('۞ إغريغور — Эгрегор «shtab13.sys» активен.');
-        });
+      const vTitle = document.getElementById('verdictTitle');
+      const vDesc = document.getElementById('verdictDesc');
 
-        document.getElementById('toggleWarningBtn').addEventListener('click', () => {
-            const body = document.getElementById('warningBody');
-            body.classList.toggle('hidden');
-        });
+      if (total === 0 && burn === 0) {
+        vTitle.textContent = 'СТАТУС: ТИШИНА В ЭФИРЕ';
+        vDesc.textContent = 'Нет отметок за период. Фиксируй выходы «До пика» или сжигай лишнее через 13.';
+      } else if (total === 0 && burn > 0) {
+        vTitle.textContent = 'СТАТУС: ЧИСТКА (13 АРКАН)';
+        vDesc.textContent = `Обнулено ${burn} дел(а). Пространство расчищено.`;
+      } else if (peakPct >= 70) {
+        vTitle.textContent = 'СТАТУС: ПОЗИТИВНОЕ ЗАКРЕПЛЕНИЕ РАСТЁТ';
+        vDesc.textContent = `${peakPct}% заходов закрыто до усталости. Химма держится на кураже.`;
+      } else if (peakPct >= 50) {
+        vTitle.textContent = 'СТАТУС: БАЛАНС НА ЛЕЗВИИ';
+        vDesc.textContent = `Плюсов больше (${peakPct}%), но перегруз уже есть (${over} раз). Выходи раньше.`;
+      } else {
+        vTitle.textContent = 'СТАТУС: ПЕРЕДЕРЖИВАЕШЬ (КАБАЛА)';
+        vDesc.textContent = `${overPct}% заходов ушли в перегруз. Сжигай тухляк через «13».`;
+      }
+    }
 
-        // Модалка сброса
-        const resetModal = document.getElementById('resetModal');
-        window.openResetModal = () => resetModal.classList.add('open');
-        const closeReset = () => resetModal.classList.remove('open');
+    function renderArchive() {
+      const list = document.getElementById('archiveList');
+      document.getElementById('ashCountLabel').textContent = `${archive.length} дел`;
 
-        document.getElementById('closeResetX').addEventListener('click', closeReset);
-        document.getElementById('cancelResetBtn').addEventListener('click', closeReset);
+      if (archive.length === 0) {
+        list.innerHTML = `<div class="w95-field-box" style="padding: 16px; text-align: center; font-size: 11px; color:#606060;">Архив 13 пуст.</div>`;
+        return;
+      }
 
-        document.getElementById('restoreDemoBtn').addEventListener('click', () => {
-            const demo = getDemoData();
-            tasks = demo.tasks;
-            logs = demo.logs;
-            saveState();
-            closeReset();
-            switchView(currentView);
-            showToast('۞ Демо-данные восстановлены.');
-        });
+      list.innerHTML = archive.map(item => {
+        const sp = getSphere(item.sphere);
+        return `
+          <div class="archive-row">
+            <div class="archive-top">
+              <div style="font-weight: 700; font-size: 12px;">[13] ${esc(item.title)}</div>
+              <span class="w95-badge">${esc(sp.name)}</span>
+            </div>
+            <div class="archive-meta">Обнулено: ${formatDate(item.burnedAt)}</div>
+            <div class="archive-actions">
+              <button type="button" class="w95-btn" onclick="restoreTask('${item.id}')">Восстановить</button>
+              <button type="button" class="w95-btn w95-btn-burn" onclick="purgeArchiveItem('${item.id}')">Удалить навсегда</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
-        document.getElementById('wipeAllBtn').addEventListener('click', () => {
-            tasks = [];
-            logs = [];
-            saveState();
-            closeReset();
-            switchView(currentView);
-            showToast('🔥 Вся база обнулена по 13-му аркану.');
-        });
+    // ==================== ACTIONS ====================
+    window.logPeak = function(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.peakCount = (t.peakCount || 0) + 1;
+      const sp = getSphere(t.sphere);
+      logs.unshift({ id: 'l-' + Date.now(), type: 'peak', sphere: sp.id, title: t.title, ts: Date.now() });
+      saveState();
+      renderSheet();
+      const card = document.getElementById(`card-${id}`);
+      if (card) {
+        card.classList.remove('flash-pulse');
+        void card.offsetWidth;
+        card.classList.add('flash-pulse');
+      }
+      showToast(`[+] До пика! Плюс в «${sp.name}».`);
+    };
 
-        // Живые часы в трее
-        function updateClock() {
-            const d = new Date();
-            const hh = String(d.getHours()).padStart(2, '0');
-            const mm = String(d.getMinutes()).padStart(2, '0');
-            document.getElementById('liveClock').textContent = `${hh}:${mm}`;
-        }
-        setInterval(updateClock, 10000);
-        updateClock();
+    window.logOver = function(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.overCount = (t.overCount || 0) + 1;
+      logs.unshift({ id: 'l-' + Date.now(), type: 'over', sphere: t.sphere || 'personality', title: t.title, ts: Date.now() });
+      saveState();
+      renderSheet();
+      const card = document.getElementById(`card-${id}`);
+      if (card) {
+        card.classList.remove('flash-pulse');
+        void card.offsetWidth;
+        card.classList.add('flash-pulse');
+      }
+      showToast('[!] Передержал. Не трави процесс усталостью.');
+    };
 
-        function formatDate(ts) {
-            const d = new Date(ts);
-            const dd = String(d.getDate()).padStart(2, '0');
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const hh = String(d.getHours()).padStart(2, '0');
-            const mi = String(d.getMinutes()).padStart(2, '0');
-            return `${dd}.${mm} ${hh}:${mi}`;
-        }
-
-        // ==================== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ (СОЛНЦЕ / ЛУНА) ====================
-        function applyTheme(isDark) {
-            document.body.classList.toggle('dark-theme', isDark);
-            const btn = document.getElementById('themeToggleBtn');
-            if (btn) {
-                btn.textContent = isDark ? '☀️' : '🌙';
-                btn.title = isDark ? 'Включить Солнце (день)' : 'Включить Луну (ночь)';
-            }
-            try {
-                localStorage.setItem(KEY_THEME, isDark ? 'dark' : 'light');
-            } catch (e) {}
-        }
-
-        document.getElementById('themeToggleBtn').addEventListener('click', () => {
-            const willBeDark = !document.body.classList.contains('dark-theme');
-            applyTheme(willBeDark);
-            showToast(willBeDark ? '🌙 Режим Луны активирован.' : '☀️ Режим Солнца активирован.');
-        });
-
-        try {
-            const savedTheme = localStorage.getItem(KEY_THEME);
-            applyTheme(savedTheme === 'dark');
-        } catch (e) {
-            applyTheme(false);
-        }
-
-        // Инициализация Telegram Mini App (если открыто внутри ТГ)
-        if (window.Telegram && window.Telegram.WebApp) {
-            try {
-                window.Telegram.WebApp.ready();
-                window.Telegram.WebApp.expand();
-            } catch (e) {}
-        }
-
-        // Старт приложения
-        loadState();
+    window.burnTask = function(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      const card = document.getElementById(`card-${id}`);
+      logs.unshift({ id: 'l-' + Date.now(), type: 'burn', sphere: t.sphere || 'personality', title: t.title, ts: Date.now() });
+      archive.unshift({
+        id: 'a-' + Date.now(),
+        title: t.title,
+        note: t.note || '',
+        sphere: t.sphere || 'personality',
+        burnedAt: Date.now()
+      });
+      const finishBurn = () => {
+        tasks = tasks.filter(x => x.id !== id);
+        saveState();
         renderSheet();
-    </script>
+      };
+      if (card) runBurn(card, finishBurn);
+      else finishBurn();
+      showToast(`[13] «${t.title}» сожжено.`);
+    };
+
+    window.restoreTask = function(archId) {
+      const item = archive.find(x => x.id === archId);
+      if (!item) return;
+      tasks.unshift({
+        id: 't-' + Date.now(),
+        title: item.title,
+        note: item.note || '',
+        sphere: item.sphere || 'personality',
+        peakCount: 0,
+        overCount: 0,
+        createdAt: Date.now()
+      });
+      archive = archive.filter(x => x.id !== archId);
+      saveState();
+      renderArchive();
+      showToast(`Восстановлено: «${item.title}».`);
+    };
+
+    window.purgeArchiveItem = function(archId) {
+      archive = archive.filter(x => x.id !== archId);
+      saveState();
+      renderArchive();
+      showToast('Удалено навсегда.');
+    };
+
+    document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById('taskTitleInput');
+      const sphereEl = document.getElementById('taskSphereInput');
+      const noteEl = document.getElementById('taskNoteInput');
+      const title = titleEl.value.trim();
+      if (!title) return;
+
+      tasks.unshift({
+        id: 't-' + Date.now(),
+        title,
+        note: noteEl.value.trim(),
+        sphere: sphereEl.value,
+        peakCount: 0,
+        overCount: 0,
+        createdAt: Date.now()
+      });
+      titleEl.value = '';
+      noteEl.value = '';
+      saveState();
+      renderSheet();
+      showToast('Дело добавлено на Листок.');
+    });
+
+    // ==================== TABS, THEME & MENUS ====================
+    window.switchTab = function(tab) {
+      activeTab = tab;
+      ['sheet', 'spheres', 'stats', 'ash'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+      });
+
+      const titleEl = document.getElementById('mainTitleText');
+      if (tab === 'sheet') {
+        titleEl.innerHTML = '<span class="mono-ui text-[#C6FF00]">■</span><span>himma.sys — <span class="arabic">هِمَّة</span> [Листок]</span>';
+        renderSheet();
+      } else if (tab === 'spheres') {
+        titleEl.innerHTML = '<span class="mono-ui text-[#C6FF00]">■</span><span>himma.sys — <span class="arabic">هِمَّة</span> [Сферы]</span>';
+        renderSpheres();
+      } else if (tab === 'stats') {
+        titleEl.innerHTML = '<span class="mono-ui text-[#C6FF00]">■</span><span>himma.sys — <span class="arabic">هِمَّة</span> [Статистика]</span>';
+        renderStats();
+      } else {
+        titleEl.innerHTML = '<span class="mono-ui text-[#C6FF00]">■</span><span>himma.sys — <span class="arabic">هِمَّة</span> [13]</span>';
+        renderArchive();
+      }
+    };
+
+    window.setPeriod = function(period) {
+      activePeriod = period;
+      document.getElementById('btnWeek').className = period === 'week' ? 'w95-btn-primary' : 'w95-btn';
+      document.getElementById('btnMonth').className = period === 'month' ? 'w95-btn-primary' : 'w95-btn';
+      renderStats();
+    };
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark-mode', isDark);
+      document.getElementById('themeToggleBtn').textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem(STORAGE_THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    window.toggleTheme = function() {
+      const nextDark = !document.body.classList.contains('dark-mode');
+      applyTheme(nextDark);
+      showToast(nextDark ? 'Ночной фон.' : 'Классический стол Win95.');
+    };
+
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+    const fileBtn = document.getElementById('fileMenuBtn');
+    const fileDrop = document.getElementById('fileDropdown');
+    const startBtn = document.getElementById('startBtn');
+    const startMenu = document.getElementById('startMenu');
+
+    window.closeMenus = function() {
+      fileDrop.classList.remove('open');
+      fileBtn.classList.remove('open');
+      startMenu.classList.remove('open');
+      startBtn.classList.remove('active');
+    };
+
+    fileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !fileDrop.classList.contains('open');
+      closeMenus();
+      if (willOpen) {
+        fileDrop.classList.add('open');
+        fileBtn.classList.add('open');
+      }
+    });
+
+    startBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !startMenu.classList.contains('open');
+      closeMenus();
+      if (willOpen) {
+        startMenu.classList.add('open');
+        startBtn.classList.add('active');
+      }
+    });
+
+    document.addEventListener('click', () => closeMenus());
+
+    function openModal(msg, action) {
+      document.getElementById('modalMsg').textContent = msg;
+      pendingModalAction = action;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('open');
+      pendingModalAction = null;
+    }
+
+    document.getElementById('modalCloseX').addEventListener('click', closeModal);
+    document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      if (typeof pendingModalAction === 'function') pendingModalAction();
+      closeModal();
+    });
+
+    window.promptLoadDemo = function() {
+      openModal('Загрузить демо-данные? Текущие записи будут заменены.', () => {
+        const demo = createDemoData();
+        tasks = demo.tasks;
+        logs = demo.logs;
+        archive = demo.archive;
+        saveState();
+        switchTab(activeTab);
+        showToast('Демо-данные загружены.');
+      });
+    };
+
+    window.promptClearAll = function() {
+      openModal('Очистить весь Листок, Статистику и Архив 13?', () => {
+        tasks = [];
+        logs = [];
+        archive = [];
+        saveState();
+        switchTab(activeTab);
+        showToast('[13] Все данные обнулены.');
+      });
+    };
+
+    document.getElementById('menuLoadDemo').addEventListener('click', () => { closeMenus(); promptLoadDemo(); });
+    document.getElementById('menuClearAll').addEventListener('click', () => { closeMenus(); promptClearAll(); });
+
+    function updateClock() {
+      const d = new Date();
+      document.getElementById('liveClock').textContent =
+        `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+    setInterval(updateClock, 10000);
+    updateClock();
+
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#000000');
+        if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#008080');
+        const spacer = document.getElementById('tgSpacer');
+        const safeTop = (tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || (tg.safeAreaInset && tg.safeAreaInset.top) || 0;
+        if (spacer) spacer.style.height = safeTop + 'px';
+      }
+    } catch (e) {}
+
+    try {
+      applyTheme(localStorage.getItem(STORAGE_THEME) === 'dark');
+    } catch (e) {
+      applyTheme(false);
+    }
+    loadState();
+    renderSheet();
+  </script>
 </body>
 </html>
