@@ -1330,7 +1330,7 @@
                 <button class="win-tab active" id="tab-sheet" onclick="switchView('sheet')">📜 Листок</button>
                 <button class="win-tab" id="tab-spheres" onclick="switchView('spheres')">🌐 Сферы</button>
                 <button class="win-tab" id="tab-stats" onclick="switchView('stats')">📊 Стата</button>
-                <button class="win-tab" id="tab-ash" onclick="switchView('ash')">🔥 Пепел</button>
+                <button class="win-tab" id="tab-ash" onclick="switchView('ash')">🔥 13</button>
             </div>
 
             <!-- ==================== ЭКРАН 1: ЛИСТОК (listok13.exe) ==================== -->
@@ -1388,6 +1388,20 @@
             </div>
 
             <!-- ==================== ЭКРАН 3: СТАТИСТИКА (stats.exe) ==================== -->
+            <div id="view-stats" class="window-content hidden">
+                <div class="period-switch">
+                    <button class="win-btn period-btn active" id="btnPeriodWeek" onclick="setPeriod('week')">📅 Неделя (7 дн.)</button>
+                    <button class="win-btn period-btn" id="btnPeriodMonth" onclick="setPeriod('month')">🗓️ Месяц (30 дн.)</button>
+                </div>
+
+                <div class="verdict-terminal">
+                    <div class="verdict-title" id="verdictTitle">۞ АНАЛИЗ...</div>
+                    <div class="verdict-text" id="verdictText"></div>
+                </div>
+
+                <div class="xp-progress-block">
+                    <div class="xp-bar-label">
+                        <span style="color: #0d6e4c;">⚡ Вышел до пика (Закрепление)</span>
                         <span class="mono" id="peakPctLabel">0%</span>
                     </div>
                     <div class="xp-bar-track">
@@ -1858,6 +1872,10 @@
 
             if (tasks.length === 0) {
                 list.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
             list.innerHTML = tasks.map(t => {
                 const sp = getSphere(t.sphere);
                 return `
@@ -1932,23 +1950,6 @@
             if (!t) return;
             t.overdoneCount = (t.overdoneCount || 0) + 1;
             logs.unshift({ id: 'lg-' + Date.now(), type: 'overdone', sphere: t.sphere || 'personality', title: t.title, ts: Date.now() });
-            saveState();
-            renderSheet();
-
-            const cardEl = document.getElementById(`card-${id}`);
-            if (cardEl) {
-                cardEl.classList.remove('flash-peak');
-                void cardEl.offsetWidth;
-                cardEl.classList.add('flash-peak');
-            }
-            showToast('⚡ Халяль-кураж! Вышел до пика (+1 закрепление).');
-        };
-
-        window.markOverdone = function(id) {
-            const t = tasks.find(x => x.id === id);
-            if (!t) return;
-            t.overdoneCount = (t.overdoneCount || 0) + 1;
-            logs.unshift({ id: 'lg-' + Date.now(), type: 'overdone', title: t.title, ts: Date.now() });
             saveState();
             renderSheet();
 
@@ -2114,7 +2115,7 @@
                 titleEl.innerHTML = '<span>📊</span><span>stats.exe — <span class="title-lime">закрепление</span></span>';
                 renderStats();
             } else {
-                titleEl.innerHTML = '<span>🔥</span><span>ash_log.exe — <span class="title-lime">пепелище</span></span>';
+                titleEl.innerHTML = '<span>🔥</span><span>13.exe — <span class="title-lime">13_аркан</span></span>';
                 renderAsh();
             }
         };
